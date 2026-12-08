@@ -8,6 +8,7 @@ if ($LASTEXITCODE -ne 0 -or $port -ne '127.0.0.1:15440') { throw 'Unexpected por
 Push-Location $PSScriptRoot
 $children = [System.Collections.Generic.List[System.Diagnostics.Process]]::new()
 $logs = @{}
+$saved = @{}
 $runDir = Join-Path ([IO.Path]::GetTempPath()) ('Quartz22ClusterJobs-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $runDir | Out-Null
 Write-Host "Evidence directory: $runDir"
@@ -30,6 +31,7 @@ try {
         return $child
     }
     function Save-LabOutput($child) {
+        if ($saved.ContainsKey($child.Id)) { return $saved[$child.Id] }
         $entry = $logs[$child.Id]
         $out = $entry.Out.GetAwaiter().GetResult()
         $err = $entry.Err.GetAwaiter().GetResult()
@@ -37,6 +39,7 @@ try {
         Set-Content -LiteralPath (Join-Path $runDir "$($child.Id).stderr.log") -Value $err -Encoding utf8
         Write-Host $out
         if ($err) { Write-Host $err }
+        $saved[$child.Id] = $out
         return $out
     }
     $pre = Start-LabChild @('cluster-retained-preflight')

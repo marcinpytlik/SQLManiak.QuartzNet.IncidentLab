@@ -35,3 +35,6 @@ Po C09.7.3 PASS: `pwsh -NoProfile -File ./Invoke-LegacyClusterSmoke.ps1`. Jeden 
 
 ## C09.8.2
 Po C09.8.1b PASS i sprawdzeniu braku sesji: `pwsh -NoProfile -File ./Invoke-LegacyClusterJobs.ps1`. Po zakończeniu SQL 13 jako administrator. Jeden przebieg; logi w katalogu tymczasowym. Nie usuwać state i nie ponawiać przed oceną. Dokument 30.
+
+## C09.8.3a
+Po C09.8.2 PASS oraz SQL 13 bez sesji: `pwsh -NoProfile -File ./Invoke-LegacyClusterRecovery.ps1`. Kontrolowana utrata potomnego NODE03 bez zadań. Następnie SQL 13; nie ponawiać przed oceną. Dokument 32.

@@ -8,6 +8,10 @@ internal static class Program
 {
     private static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "cluster-recovery-node")
+            return LegacyClusterSmoke.RunNode(args[1], recovery: true);
+        if (args.Length == 1 && args[0] == "cluster-observe-recovery")
+            return LegacyClusterSmoke.ObserveRecovery();
         if (args.Length == 2 && args[0] == "cluster-job-node")
             return LegacyClusterSmoke.RunNode(args[1], jobs: true);
         if (args.Length == 1 && args[0] == "cluster-register-jobs")

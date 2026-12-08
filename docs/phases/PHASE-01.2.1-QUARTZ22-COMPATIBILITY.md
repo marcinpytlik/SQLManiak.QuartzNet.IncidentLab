@@ -116,3 +116,6 @@ C08.1 powtórzony na 237e320 PASS (offline). [Preflight](../compatibility/09-SQL
 
 ## C09.8.1b–2
 Post-shutdown wszystkie przedstawione kontrole PASS; [clustered jobs](../compatibility/30-LEGACY-CLUSTERED-JOBS.md) przygotowane, oczekują lokalnego testu.
+
+## C09.8.2–3a
+[Clustered jobs PASS](../compatibility/31-LEGACY-CLUSTERED-JOBS-RESULTS.md), [idle recovery](../compatibility/32-LEGACY-IDLE-CLUSTER-RECOVERY.md) przygotowany; oczekuje lokalnej walidacji.

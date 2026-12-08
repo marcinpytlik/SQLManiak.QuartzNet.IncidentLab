@@ -22,7 +22,7 @@ internal static class LegacyClusterSmoke
         };
     }
 
-    internal static int RunNode(string id, bool jobs = false)
+    internal static int RunNode(string id, bool jobs = false, bool recovery = false)
     {
         if (id != "NODE01" && id != "NODE02" && id != "NODE03") return 64;
         IScheduler scheduler = null;
@@ -53,7 +53,7 @@ internal static class LegacyClusterSmoke
             scheduler.Start();
             if (!scheduler.IsStarted) throw new InvalidOperationException("Start failed");
             Console.WriteLine(id + " START " + DateTime.UtcNow.ToString("O"));
-            Thread.Sleep(TimeSpan.FromSeconds(jobs ? 60 : 40));
+            Thread.Sleep(TimeSpan.FromSeconds(recovery ? 75 : jobs ? 60 : 40));
             code = 0;
         } catch (Exception e) { Report(e); }
         finally {
@@ -161,6 +161,43 @@ internal static class LegacyClusterSmoke
                 Thread.Sleep(1000);
             } while (DateTime.UtcNow < until);
             Console.Error.WriteLine("FAIL: Check-in observation deadline");
+            return 1;
+        } catch (Exception e) { Report(e); return 1; }
+    }
+
+    internal static int ObserveRecovery()
+    {
+        try {
+            var until = DateTime.UtcNow.AddSeconds(35);
+            Dictionary<string,long> first = null;
+            do {
+                var rows = new Dictionary<string,long>();
+                using (var cn = new SqlConnection(Builder("Quartz22ClusterRecoveryObserver").ConnectionString)) {
+                    cn.Open();
+                    using (var cmd = cn.CreateCommand()) {
+                        cmd.CommandTimeout = 5;
+                        cmd.CommandText = "SELECT SCHED_NAME, INSTANCE_NAME, LAST_CHECKIN_TIME, CHECKIN_INTERVAL FROM dbo.QRTZ_SCHEDULER_STATE";
+                        using (var rd = cmd.ExecuteReader()) {
+                            while (rd.Read()) {
+                                var id = rd.GetString(1);
+                                if (rd.GetString(0) != Name || (id != "NODE01" && id != "NODE02" && id != "NODE03") || rd.GetInt64(3) != 7500)
+                                    throw new InvalidOperationException("Unexpected state");
+                                rows.Add(id, rd.GetInt64(2));
+                                Console.WriteLine(DateTime.UtcNow.ToString("O") + " " + id + " " + new DateTime(rd.GetInt64(2), DateTimeKind.Utc).ToString("O"));
+                            }
+                        }
+                    }
+                }
+                if (rows.ContainsKey("NODE01") && rows.ContainsKey("NODE02")) {
+                    if (first == null) first = rows;
+                    else if (!rows.ContainsKey("NODE03") && rows["NODE01"] > first["NODE01"] && rows["NODE02"] > first["NODE02"]) {
+                        Console.WriteLine("PASS: NODE03 state removed and surviving check-ins advanced");
+                        return 0;
+                    }
+                }
+                Thread.Sleep(1000);
+            } while (DateTime.UtcNow < until);
+            Console.Error.WriteLine("FAIL: Recovery observation deadline");
             return 1;
         } catch (Exception e) { Report(e); return 1; }
     }
