@@ -11,3 +11,6 @@ Exit 0: init/start/shutdown oraz naturalne zakończenie procesu. 1: init/start F
 
 ## C09.5 — SQL
 Po sprawdzeniu kontekstu desktop-linux, etykiety, obrazu, stanu i mapowania portu kontenera quartz22-compat-sql uruchom sql/01, następnie 02 w niezapisanym oknie MSSQL VS Code (hasło tylko lokalnie), następnie 03–07 przez sqlcmd w kontenerze z -b. Stop przy każdym błędzie. Nie powtarzaj 01–03 na istniejących obiektach. Oczekuj 11 tabel, 44/44 DML, sześć kontroli szerokich praw=0 i PASS cross-lab access denied. Baza i login niezależne od LAB B. Nie używaj produkcji.
+
+## C09.6
+`pwsh -NoProfile -File ./Invoke-LegacySmoke.ps1 -Mode ado-init` — wyłącznie po potwierdzeniu braku równoległych schedulerów LAB A. Kontrola kontenera, hasło przekazane tylko do procesu potomnego, direct provider Open/SELECT 1, JobStoreTX init/start/shutdown. Bez rejestracji jobów; watchdog 60 s. Po próbie sprawdzić tabele i sesje. Nie uruchamiać ponownie przed oceną wyniku.

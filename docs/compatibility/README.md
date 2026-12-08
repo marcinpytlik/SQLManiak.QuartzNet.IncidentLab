@@ -38,3 +38,5 @@ Kod reproduktora: [Quartz22CompatibilityTest](../../experiments/Quartz22Compatib
 19. [Wyniki Legacy Smoke i RAMJobStore](19-LEGACY-SMOKE-RESULTS.md)
 
 20. [Legacy RAMJobStore i baza](20-LEGACY-RAMJOB-AND-DATABASE.md)
+
+21. [Legacy AdoJobStore initialization](21-LEGACY-ADOJOBSTORE-INITIALIZATION.md)

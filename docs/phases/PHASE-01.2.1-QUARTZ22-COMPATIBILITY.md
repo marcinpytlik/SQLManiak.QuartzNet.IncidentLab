@@ -89,3 +89,6 @@ C08.1 powtórzony na 237e320 PASS (offline). [Preflight](../compatibility/09-SQL
 
 ## C09.4–5
 [RAMJobStore PASS](../compatibility/20-LEGACY-RAMJOB-AND-DATABASE.md), naturalny exit 0, count=1. C09.5 skrypty odrębnej bazy i loginu przygotowane.
+
+## C09.5–6
+[Legacy AdoJobStore](../compatibility/21-LEGACY-ADOJOBSTORE-INITIALIZATION.md): izolacja PASS, init probe przygotowany.
