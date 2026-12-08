@@ -20,3 +20,6 @@ C09.6: direct provider, init/start/shutdown PASS (ecf983a), exit 0. Przed kolejn
 
 ## C09.7.1
 Po C09.6.1 PASS: `pwsh -NoProfile -File ./Invoke-LegacySmoke.ps1 -Mode ado-register`. Następnie sql/09-validate-persistent-registration.sql jako administrator. Nie uruchamiać żadnego schedulera LAB A do dalszej procedury, nie powtarzać rejestracji. Trigger ma termin UTC +7 dni, nie jest bezterminowo wstrzymany. Szczegóły dokument 23.
+
+## C09.7.2
+Po C09.7.1 PASS uruchom `pwsh -NoProfile -File ./Invoke-LegacySmoke.ps1 -Mode ado-execute` dokładnie raz, bez równoległych schedulerów. Potem sql/10-validate-persistent-execution.sql jako administrator. Przy błędzie zatrzymaj się, nie ponawiaj ani nie usuwaj danych. Dokument 24.

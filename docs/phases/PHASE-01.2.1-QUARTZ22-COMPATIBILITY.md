@@ -98,3 +98,6 @@ C08.1 powtórzony na 237e320 PASS (offline). [Preflight](../compatibility/09-SQL
 
 ## C09.6.1–C09.7.1
 [Kontrola i trwała rejestracja](../compatibility/23-LEGACY-PERSISTENT-REGISTRATION.md): post-init PASS dla przedstawionych wyników, ado-register przygotowany; oczekuje lokalnego testu.
+
+## C09.7.1–2
+[Persistent execution](../compatibility/24-LEGACY-PERSISTENT-EXECUTION.md): rejestracja PASS, ado-execute przygotowany.

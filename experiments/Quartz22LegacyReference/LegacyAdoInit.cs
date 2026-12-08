@@ -7,7 +7,7 @@ using Quartz.Impl.AdoJobStore;
 
 internal static class LegacyAdoInit
 {
-    internal static int Run(bool register = false)
+    internal static int Run(bool register = false, bool execute = false)
     {
         var password = Environment.GetEnvironmentVariable("QUARTZ22_LEGACY_PASSWORD");
         if (string.IsNullOrEmpty(password))
@@ -32,7 +32,7 @@ internal static class LegacyAdoInit
                 Encrypt = true,
                 TrustServerCertificate = true,
                 PersistSecurityInfo = false,
-                ApplicationName = register ? "Quartz22LegacyAdoRegister" : "Quartz22LegacyAdoInit"
+                ApplicationName = execute ? "Quartz22LegacyAdoExecute" : register ? "Quartz22LegacyAdoRegister" : "Quartz22LegacyAdoInit"
             };
             var properties = new NameValueCollection
             {
@@ -106,12 +106,41 @@ internal static class LegacyAdoInit
             }
             else
             {
-            stage = "Start";
-            Console.WriteLine("STEP: Start");
-            scheduler.Start();
-            if (!scheduler.GetMetaData().Started)
-                throw new InvalidOperationException("Scheduler not started");
-            Console.WriteLine("PASS: Scheduler started");
+                if (execute)
+                {
+                    stage = "Read persisted registration";
+                    var jobKey = new JobKey("PersistentTestJob", "LegacyLab");
+                    var triggerKey = new TriggerKey("PersistentTestTrigger", "LegacyLab");
+                    var existingJob = scheduler.GetJobDetail(jobKey);
+                    var existingTrigger = scheduler.GetTrigger(triggerKey);
+                    if (existingJob == null || !existingJob.Durable ||
+                        existingJob.JobType != typeof(LegacyTestJob) ||
+                        existingTrigger == null || !existingTrigger.JobKey.Equals(jobKey) ||
+                        scheduler.IsStarted || LegacyTestJob.ExecutionCount != 0)
+                        throw new InvalidOperationException("Expected persisted registration not found");
+                    Console.WriteLine("PASS: Existing durable job and trigger loaded");
+                    stage = "Reschedule existing trigger";
+                    var replacement = TriggerBuilder.Create()
+                        .WithIdentity(triggerKey).ForJob(jobKey).StartNow().Build();
+                    var next = scheduler.RescheduleJob(triggerKey, replacement);
+                    if (!next.HasValue)
+                        throw new InvalidOperationException("Existing trigger disappeared");
+                    Console.WriteLine("PASS: Existing trigger rescheduled");
+                    Console.WriteLine("First fire UTC: " + next.Value.UtcDateTime.ToString("O"));
+                }
+                stage = "Start";
+                Console.WriteLine("STEP: Start");
+                scheduler.Start();
+                if (!scheduler.GetMetaData().Started)
+                    throw new InvalidOperationException("Scheduler not started");
+                Console.WriteLine("PASS: Scheduler started");
+                if (execute)
+                {
+                    stage = "Wait for persistent execution";
+                    if (!LegacyTestJob.Completed.Wait(TimeSpan.FromSeconds(15)))
+                        throw new TimeoutException("Persistent job execution timeout");
+                    Console.WriteLine("PASS: Persistent job executed");
+                }
             }
             exitCode = 0;
         }
@@ -132,6 +161,16 @@ internal static class LegacyAdoInit
                     Console.WriteLine("PASS: Scheduler stopped");
                     if (register && LegacyTestJob.ExecutionCount != 0)
                         throw new InvalidOperationException("Unexpected execution");
+                    if (execute && exitCode == 0)
+                    {
+                        if (LegacyTestJob.ExecutionCount != 1)
+                        {
+                            Console.Error.WriteLine("FAIL: Expected exactly one observed execution");
+                            exitCode = 1;
+                        }
+                        else
+                            Console.WriteLine("PASS: Execution count=1");
+                    }
                 }
                 catch (Exception ex)
                 {
