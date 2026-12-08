@@ -107,3 +107,6 @@ C08.1 powtórzony na 237e320 PASS (offline). [Preflight](../compatibility/09-SQL
 
 ## C09.7.3–C09.8.1
 [Cluster check-in](../compatibility/26-LEGACY-CLUSTER-CHECKIN.md): verify/cleanup PASS, trzyprocesowy smoke przygotowany, oczekuje lokalnej walidacji.
+
+## C09.8.1
+[Wyniki Cluster Check-in](../compatibility/27-LEGACY-CLUSTER-CHECKIN-RESULTS.md): trzy procesy, advancing check-ins 3/3, exit 0. SQL 12 post-shutdown PENDING; nie ponawiać przed oceną.
