@@ -1,0 +1,121 @@
+# SQLManiak.QuartzNet.IncidentLab
+
+## Phase 00 — Project Charter, Incident Reconstruction & Research Hypotheses
+
+Status: PLANNED — 2026-12-08. Dokumentacja projektu; implementacja i pomiary jeszcze nie zostały wykonane.
+
+## Cel
+Odtworzyć w izolowanym laboratorium zachowanie Quartz.NET z trwałym magazynem SQL Server podczas blokad, awarii komunikacji, presji zasobów i odzyskiwania sprawności. Rozróżnić przyczynę incydentu od skutków. Pytanie badawcze: czy aplikacja może utracić dostęp do bazy mimo działającej instancji SQL Server, bez restartu lub failover?
+
+## Kontekst incydentu
+Inspiracją jest rzeczywisty incydent aplikacyjny trwający około 15 minut, z błędami połączeń, przy wykluczonym restarcie i failover SQL Server. Zaobserwowano zapytanie do tabeli QRTZ_SCHEDULER_STATE, co nie dowodzi przyczyny problemu.
+
+```sql
+SELECT * FROM QRTZ_SCHEDULER_STATE;
+```
+
+Repozytorium jest publiczne, dlatego nie publikujemy nazw produkcyjnych baz, adresów, portów produkcyjnych, identyfikatorów zapytań ani surowej telemetrii incydentu. Dane doświadczalne będą syntetyczne. Nie potwierdzono wersji ani nawet implementacji schedulera na produkcji (Quartz.NET vs Java Quartz). Wyniki POC nie są dowodem przyczyny incydentu.
+
+## Architektura
+Trzy instancje .NET 10 Worker Service z Quartz.NET AdoJobStore i clusteringiem; wspólna baza QuartzLabDB na SQL Server 2022 Developer. Toxiproxy na ścieżce aplikacyjnej; niezależna ścieżka diagnostyczna bez proxy. Docker Desktop/Compose, Microsoft.Data.SqlClient, PowerShell 7.6, Extended Events, Query Store, DMV, xUnit. Port hosta i wersje pakietów ustalimy i przypniemy w kolejnych fazach. Nie przyjmujemy domyślnego interwału check-in bez weryfikacji wersji; ustawienia testowe będą jawne.
+
+## Hipotezy
+- H01: SQL Server działa poprawnie, lecz aplikacja nie może otworzyć nowych połączeń.
+- H02: Problemy komunikacyjne mogą wtórnie wyczerpać pulę połączeń.
+- H03: Blokady tabel Quartz zakłócają scheduler bez awarii całej instancji.
+- H04: Ponawianie operacji może zwiększyć obciążenie po odzyskaniu komunikacji.
+- H05: Odczyt QRTZ_SCHEDULER_STATE może być symptomem, nie źródłem incydentu.
+
+Każda hipoteza wymaga próby kontrolnej, mierzalnych kryteriów oraz możliwości odrzucenia. Korelacja czasowa nie wystarcza do ustalenia przyczynowości.
+
+## Anatomia AdoJobStore
+| Tabela | Zakres analizy |
+|---|---|
+| QRTZ_SCHEDULER_STATE | Stan instancji i check-in |
+| QRTZ_LOCKS | Synchronizacja |
+| QRTZ_TRIGGERS | Stan wyzwalaczy |
+| QRTZ_FIRED_TRIGGERS | Uruchomione wyzwalacze |
+| QRTZ_JOB_DETAILS | Definicje zadań |
+| QRTZ_CRON_TRIGGERS | Harmonogramy CRON |
+| QRTZ_SIMPLE_TRIGGERS | Proste harmonogramy |
+| QRTZ_PAUSED_TRIGGER_GRPS | Wstrzymane grupy |
+
+Porównamy rzeczywiste SQL przechwycone przez XE z kodem źródłowym przypiętej wersji Quartz.NET.
+
+## Scenariusze
+| ID | Scenariusz |
+|---|---|
+| T01 | Jeden scheduler — baseline |
+| T02 | Trzy schedulery — baseline |
+| T03 | Blokowanie QRTZ_SCHEDULER_STATE |
+| T04 | Blokowanie QRTZ_LOCKS |
+| T05 | Długotrwała transakcja |
+| T06 | SQL Command Timeout |
+| T07 | SQL Connection Timeout |
+| T08 | Zwiększone opóźnienie |
+| T09 | TCP Connection Reset |
+| T10 | Utrata komunikacji |
+| T11 | Connection Pool Exhaustion |
+| T12 | Restart aplikacji |
+| T13 | Awaria jednego schedulera |
+| T14 | Restart SQL Server — kontrola |
+| T15 | SQL Server THREADPOOL — presja zasobów |
+| T16 | Piętnastominutowy incydent złożony |
+| T17 | Powrót do normalnej pracy |
+
+Toxiproxy emuluje wybrane zakłócenia strumienia TCP, a nie wszystkie zachowania routerów i sieci; rzeczywiste retransmisje i utratę pakietów zweryfikujemy oddzielnie. T15 wymaga limitów zasobów i bezpiecznego mechanizmu przerwania. Każdy test ma baseline, fault injection, recovery, cleanup i raport. Wyłącznie izolowane środowisko.
+
+## Telemetria
+- SQL Server: wait statistics (delty), blocking chains, Query Store, XE, worker threads, user connections, uptime.
+- Sieć: TCP established, retransmisje, reset, latency, timeout, niezależne próby połączeń.
+- .NET: connection pool, thread pool, SqlException, retry, OpenAsync duration, logi.
+- Quartz: check-in, misfires, trigger acquisition, recovery, execution duration.
+- Wspólny czas UTC, RunId i identyfikatory instancji; zapis błędów i luk telemetrycznych. Brak danych nie oznacza braku awarii.
+
+## Roadmap
+| Phase | Zakres |
+|---|---|
+| 00 | Project Charter & Incident Hypotheses |
+| 01 | Repository Foundation & Architecture |
+| 02 | Docker Lab Infrastructure |
+| 03 | Quartz.NET Single Scheduler |
+| 04 | AdoJobStore Deep Dive |
+| 05 | Quartz.NET Clustering |
+| 06 | SQL Server Diagnostics |
+| 07 | Baseline Performance |
+| 08 | SQL Blocking & Locking |
+| 09 | Network Fault Injection |
+| 10 | Connection Pool Exhaustion |
+| 11 | Scheduler Failure & Recovery |
+| 12 | High Concurrency & Resource Pressure |
+| 13 | Combined Incident Reproduction |
+| 14 | Root Cause Analysis |
+| 15 | Automated Regression Tests |
+| 16 | Production Troubleshooting Runbook |
+| 17 | Final Report & Project Closure |
+
+## Docelowa struktura (planowana)
+```text
+README.md
+CHANGELOG.md
+Directory.Build.props
+Directory.Packages.props
+SQLManiak.QuartzNet.IncidentLab.slnx
+docker-compose.yml
+docs/{architecture,incident,phases,scenarios,diagnostics,adr,runbooks}/
+src/{IncidentLab.Worker,IncidentLab.LoadGenerator,IncidentLab.Diagnostics,IncidentLab.Dashboard}/
+sql/{install,quartz,monitoring,extended-events,scenarios}/
+scripts/{infrastructure,scenarios,network,diagnostics}/
+tests/{UnitTests,IntegrationTests,IncidentTests}/
+artifacts/{baselines,evidence,reports}/
+```
+
+## Kryteria akceptacji Phase 00
+- [ ] Zatwierdzone hipotezy i zakres.
+- [ ] Rozdzielone obserwacje, założenia i niewiadome.
+- [ ] Ustalony sposób identyfikacji wersji schedulera produkcyjnego.
+- [ ] Uzgodnione kryteria pomiarów, izolacji i przerwania eksperymentu.
+- [ ] Formalne zamknięcie Phase 00 przed implementacją.
+
+## Rezultaty
+Powtarzalny POC, dowody pomiarowe, runbook DBA, raport końcowy i materiał edukacyjny: **Inside Quartz.NET — SQL Server Through the Eyes of a DBA**. Pierwszy proponowany artykuł: *SQL Server Is Up. Why Is My Scheduler Down?*
