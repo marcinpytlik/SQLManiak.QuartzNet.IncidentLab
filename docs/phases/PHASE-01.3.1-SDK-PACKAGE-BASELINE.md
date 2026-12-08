@@ -1,6 +1,6 @@
 # Phase 01.3.1 — SDK and Package Version Baseline
 
-Status: przygotowane, lokalna walidacja oczekuje. Decyzja właściciela: GO Phase 01.3, 2026-12-08. Na af7a3d8 lokalny validator 49/49, exit 0; 16 ADR. Akceptuję kierunek ADR-001–016 z otwartymi kontrolami implementacyjnymi, nie potwierdzam jeszcze izolacji docelowej ani wszystkich linków.
+Status: CLOSED w zakresie walidacji statycznej (236be02, exit 0). Decyzja właściciela: GO Phase 01.3, 2026-12-08. Na af7a3d8 lokalny validator 49/49, exit 0; 16 ADR. Akceptuję kierunek ADR-001–016 z otwartymi kontrolami implementacyjnymi, nie potwierdzam jeszcze izolacji docelowej ani wszystkich linków.
 
 ## Wersje
 Przypinam SDK 10.0.115 (wcześniej lokalnie potwierdzony), rollForward disable. Nie wybieram automatycznie najnowszego SDK. Pakiety nowoczesne wybrałem jako konkretną bazę do testu, nie deklaruję najnowszości ani braku podatności.
@@ -21,3 +21,6 @@ Quartz.Extensions.Hosting 4.0.1 to deprecated shim, funkcjonalność w Quartz 4:
 
 ## Walidacja 01.3.1
 Uruchamiam Test-SdkPackageBaseline.ps1 z root. Weryfikuję SDK, XML, dokładne wersje, izolację props eksperymentów i dotychczasowy validator. Nie wykonuję restore pakietów przed utworzeniem projektów. Nie potwierdzam jeszcze zgodności grafu zależności ani audytu.
+
+## Wynik
+SDK 10.0.115, sześć pinów, izolacja props i 49/49 kontroli repozytorium PASS; exit 0. Restore, audit i lockfiles nadal do wykonania. [Phase 01.3.2](PHASE-01.3.2-SOLUTION-STRUCTURE.md).

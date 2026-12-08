@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/IncidentLab.Contracts/IncidentLab.Contracts.csproj" />
+    <Project Path="src/IncidentLab.LegacyWorker/IncidentLab.LegacyWorker.csproj" />
+  </Folder>
+</Solution>

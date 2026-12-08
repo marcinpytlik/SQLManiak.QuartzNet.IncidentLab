@@ -1,0 +1,8 @@
+# Phase 01.3.2 — Solution and Project Structure
+
+Status: READY TO TEST. Po lokalnym PASS Phase 01.3.1 (236be02, exit 0) tworzę dziewięć projektów w dwóch solution. Modern solution zawiera osiem projektów (Contracts, cztery komponenty, trzy testowe); Windows Legacy solution zawiera Contracts i LegacyWorker. Wspólny projekt Contracts nie ma jawnych zależności pakietowych ani projektowych. LegacyWorker ma własny najbliższy Directory.Packages.props z Quartz 2.2.0; nie importuję modern CPM. Pozostawiam wspólne Directory.Build.props i SDK. Nie łączę wersji Quartz w jednym procesie. Rozdzielam solution, aby modern build nie wymagał Windows reference assemblies. W root są dwa solution, więc zawsze podaję jawnie nazwę pliku.
+
+Na tym etapie tworzę jedynie csproj i slnx, nie entry points ani testy. Worker, LoadGenerator, Diagnostics, Dashboard i LegacyWorker pozostają bibliotekami szkieletowymi (Dashboard SDK Web z OutputType Library); testy xUnit mają planowany OutputType Exe. Dopiero 01.3.4 zmienię typy docelowych executable. Nie uruchamiam restore/build/test na tym etapie, nie deklaruję poprawności zależności ani kompilacji. Lockfiles wygeneruję po rzeczywistym restore. Test-SolutionStructure.ps1 sprawdza membership, targety, referencje, brak lokalnych wersji PackageReference, legacy pin, parser dotnet sln list i wcześniejszy baseline. Nie sprawdza pełnego grafu zależności przechodnich ani efektywnej konfiguracji MSBuild. Nie dotykam SQL, Docker ani eksperymentów.
+
+## Następne kroki
+01.3.3: implementacja Contracts i weryfikacja wspólnego targetu; 01.3.4: minimalne executable oraz rozdzielenie trybów testowych; 01.3.5: restore/build/test i audyt. Nie uruchamiam scenariuszy integracyjnych ani incydentowych bez jawnego opt-in.

@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/IncidentLab.Contracts/IncidentLab.Contracts.csproj" />
+    <Project Path="src/IncidentLab.Worker/IncidentLab.Worker.csproj" />
+    <Project Path="src/IncidentLab.LoadGenerator/IncidentLab.LoadGenerator.csproj" />
+    <Project Path="src/IncidentLab.Diagnostics/IncidentLab.Diagnostics.csproj" />
+    <Project Path="src/IncidentLab.Dashboard/IncidentLab.Dashboard.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/UnitTests/IncidentLab.UnitTests.csproj" />
+    <Project Path="tests/IntegrationTests/IncidentLab.IntegrationTests.csproj" />
+    <Project Path="tests/IncidentTests/IncidentLab.IncidentTests.csproj" />
+  </Folder>
+</Solution>

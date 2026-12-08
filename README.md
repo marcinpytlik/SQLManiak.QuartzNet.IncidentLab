@@ -2,7 +2,7 @@
 
 ## Stan projektu
 
-Phase 00 — zamknięta dokumentacyjnie (PR #1). Phase 01.1 — zamknięta po lokalnej walidacji 49/49. Phase 01.2 — kierunek architektury zaakceptowany (GO). Phase 01.2.1 — walidacja funkcjonalna zakończona: LAB B net10.0 ma bariery Start AdoJobStore i Shutdown; LAB A net481 przeszedł lifecycle, trwałość, klaster, recovery i final cleanup. [Raport końcowy](docs/compatibility/38-LEGACY-REFERENCE-CLOSURE.md). ADR-001–016 zaakceptowane jako kierunek; Phase 01.3.1 rozpoczęta, walidacja oczekuje. Pomiary incydentu jeszcze niewykonane.
+Phase 00 — zamknięta dokumentacyjnie (PR #1). Phase 01.1 — zamknięta po lokalnej walidacji 49/49. Phase 01.2 — kierunek architektury zaakceptowany (GO). Phase 01.2.1 — walidacja funkcjonalna zakończona: LAB B net10.0 ma bariery Start AdoJobStore i Shutdown; LAB A net481 przeszedł lifecycle, trwałość, klaster, recovery i final cleanup. [Raport końcowy](docs/compatibility/38-LEGACY-REFERENCE-CLOSURE.md). ADR-001–016 zaakceptowane jako kierunek; Phase 01.3.1 statycznie zweryfikowana; Phase 01.3.2 przygotowana. Pomiary incydentu jeszcze niewykonane.
 
 ## Jak czytać dokumentację
 
@@ -18,7 +18,7 @@ Phase 00 — zamknięta dokumentacyjnie (PR #1). Phase 01.1 — zamknięta po lo
 
 **LAB A — Legacy Reference:** [instrukcja kompilacji i runtime](docs/compatibility/28-LEGACY-BUILD-AND-RUNTIME.md), [instrukcje eksperymentów](experiments/Quartz22LegacyReference/README.md). Kompilujemy własny kod net481 przy użyciu współczesnego SDK .NET 10, bez rekompilacji Quartz 2.2.0. SQL Server działa w lokalnym kontenerze; aplikacja legacy działa na Windows.
 
-Wymagania walidacji szkieletu: Git i PowerShell 7.x. Z katalogu repozytorium uruchom `pwsh -NoProfile -File ./scripts/validation/Test-RepositoryFoundation.ps1`. Dostępny jest izolowany reproduktor zgodności w experiments; nie ma jeszcze docelowego solution ani Compose. Docelowe wymagania: .NET 10 SDK, Docker Desktop z Compose, SQL Server 2022 Developer w kontenerze oraz PowerShell 7.6. Konkretne wersje i instrukcje uruchomienia pojawią się w Phase 01.3 i 02.
+Wymagania walidacji szkieletu: Git i PowerShell 7.x. Z katalogu repozytorium uruchom `pwsh -NoProfile -File ./scripts/validation/Test-RepositoryFoundation.ps1`. Dostępny jest izolowany reproduktor zgodności w experiments; docelowe solution są szkieletami, docelowy Compose jeszcze nie powstał. Docelowe wymagania: .NET 10 SDK, Docker Desktop z Compose, SQL Server 2022 Developer w kontenerze oraz PowerShell 7.6. Konkretne wersje i instrukcje uruchomienia pojawią się w Phase 01.3 i 02.
 
 ## Cel
 Odtworzyć w izolowanym laboratorium zachowanie Quartz.NET z trwałym magazynem SQL Server podczas blokad, awarii komunikacji, presji zasobów i odzyskiwania sprawności. Rozróżnić przyczynę incydentu od skutków. Pytanie badawcze: czy aplikacja może utracić dostęp do bazy mimo działającej instancji SQL Server, bez restartu lub failover?
@@ -135,3 +135,6 @@ Powtarzalny POC, dowody pomiarowe, runbook DBA, raport końcowy i materiał eduk
 
 ## Phase 01.3.1
 [SDK i wersje pakietów](docs/phases/PHASE-01.3.1-SDK-PACKAGE-BASELINE.md). Uruchom `pwsh -NoProfile -File ./scripts/validation/Test-SdkPackageBaseline.ps1`.
+
+## Phase 01.3.2
+[Struktura solution](docs/phases/PHASE-01.3.2-SOLUTION-STRUCTURE.md). Dwa solution: modern i Legacy Windows, dziewięć unikalnych projektów. `pwsh -NoProfile -File ./scripts/validation/Test-SolutionStructure.ps1`.
