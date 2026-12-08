@@ -22,7 +22,7 @@ internal static class LegacyClusterSmoke
         };
     }
 
-    internal static int RunNode(string id)
+    internal static int RunNode(string id, bool jobs = false)
     {
         if (id != "NODE01" && id != "NODE02" && id != "NODE03") return 64;
         IScheduler scheduler = null;
@@ -53,7 +53,7 @@ internal static class LegacyClusterSmoke
             scheduler.Start();
             if (!scheduler.IsStarted) throw new InvalidOperationException("Start failed");
             Console.WriteLine(id + " START " + DateTime.UtcNow.ToString("O"));
-            Thread.Sleep(TimeSpan.FromSeconds(40));
+            Thread.Sleep(TimeSpan.FromSeconds(jobs ? 60 : 40));
             code = 0;
         } catch (Exception e) { Report(e); }
         finally {
@@ -68,7 +68,56 @@ internal static class LegacyClusterSmoke
         return code;
     }
 
-    internal static int Observe(bool preflight)
+    internal static int RegisterJobs()
+    {
+        IScheduler scheduler = null;
+        int code = 1;
+        try {
+            var builder = Builder("Quartz22ClusterRegistrar");
+            var props = new NameValueCollection {
+                ["quartz.scheduler.instanceName"] = Name,
+                ["quartz.scheduler.instanceId"] = "REGISTRAR",
+                ["quartz.threadPool.type"] = "Quartz.Simpl.SimpleThreadPool, Quartz",
+                ["quartz.threadPool.threadCount"] = "3",
+                ["quartz.threadPool.threadPriority"] = "Normal",
+                ["quartz.jobStore.type"] = "Quartz.Impl.AdoJobStore.JobStoreTX, Quartz",
+                ["quartz.jobStore.driverDelegateType"] = "Quartz.Impl.AdoJobStore.SqlServerDelegate, Quartz",
+                ["quartz.jobStore.tablePrefix"] = "dbo.QRTZ_",
+                ["quartz.jobStore.dataSource"] = "cluster",
+                ["quartz.jobStore.clustered"] = "true",
+                ["quartz.jobStore.useDBLocks"] = "true",
+                ["quartz.jobStore.useProperties"] = "true",
+                ["quartz.dataSource.cluster.provider"] = "SqlServer-20",
+                ["quartz.dataSource.cluster.connectionString"] = builder.ConnectionString
+            };
+            scheduler = new StdSchedulerFactory(props).GetScheduler();
+            if (scheduler.IsStarted || !scheduler.GetMetaData().JobStoreClustered)
+                throw new InvalidOperationException("Unexpected registrar state");
+            var due = DateTimeOffset.UtcNow.AddSeconds(25);
+            for (int i = 1; i <= 18; i++) {
+                string key = "Job" + i.ToString("D2");
+                var job = JobBuilder.Create<LegacyClusterJob>().WithIdentity(key, "ClusterJobs").Build();
+                var trigger = TriggerBuilder.Create().WithIdentity("Trigger" + i.ToString("D2"), "ClusterJobs")
+                    .ForJob(job.Key).StartAt(due).Build();
+                if (scheduler.CheckExists(job.Key) || scheduler.CheckExists(trigger.Key))
+                    throw new InvalidOperationException("Existing job or trigger; inspect before retry");
+                scheduler.ScheduleJob(job, trigger);
+            }
+            if (due <= DateTimeOffset.UtcNow.AddSeconds(10))
+                throw new InvalidOperationException("Insufficient time before scheduled fire");
+            Console.WriteLine("PASS: 18 jobs registered; due UTC=" + due.UtcDateTime.ToString("O"));
+            code = 0;
+        } catch (Exception e) { Report(e); }
+        finally {
+            if (scheduler != null) {
+                try { scheduler.Shutdown(true); }
+                catch (Exception e) { Report(e); code = code == 0 ? 2 : 3; }
+            }
+        }
+        return code;
+    }
+
+    internal static int Observe(bool preflight, bool retained = false)
     {
         try {
             Dictionary<string,long> first = null;
@@ -80,9 +129,11 @@ internal static class LegacyClusterSmoke
                     using (var cmd = cn.CreateCommand()) {
                         cmd.CommandTimeout = 5;
                         if (preflight) {
-                            cmd.CommandText = "SELECT (SELECT COUNT(*) FROM dbo.QRTZ_SCHEDULER_STATE)+(SELECT COUNT(*) FROM dbo.QRTZ_JOB_DETAILS)+(SELECT COUNT(*) FROM dbo.QRTZ_TRIGGERS)+(SELECT COUNT(*) FROM dbo.QRTZ_FIRED_TRIGGERS)";
+                            cmd.CommandText = retained
+                                ? "SELECT (SELECT COUNT(*) FROM dbo.QRTZ_SCHEDULER_STATE WHERE SCHED_NAME<>N'Quartz22LegacyCluster' OR INSTANCE_NAME NOT IN (N'NODE01',N'NODE02',N'NODE03') OR CHECKIN_INTERVAL<>7500)+(SELECT COUNT(*) FROM dbo.QRTZ_JOB_DETAILS)+(SELECT COUNT(*) FROM dbo.QRTZ_TRIGGERS)+(SELECT COUNT(*) FROM dbo.QRTZ_FIRED_TRIGGERS)"
+                                : "SELECT (SELECT COUNT(*) FROM dbo.QRTZ_SCHEDULER_STATE)+(SELECT COUNT(*) FROM dbo.QRTZ_JOB_DETAILS)+(SELECT COUNT(*) FROM dbo.QRTZ_TRIGGERS)+(SELECT COUNT(*) FROM dbo.QRTZ_FIRED_TRIGGERS)";
                             if ((int)cmd.ExecuteScalar() != 0) throw new InvalidOperationException("Lab is not empty; inspect before retry");
-                            Console.WriteLine("PASS: Empty preflight state");
+                            Console.WriteLine(retained ? "PASS: No jobs or unexpected state identities" : "PASS: Empty preflight state");
                             return 0;
                         }
                         cmd.CommandText = "SELECT SCHED_NAME, INSTANCE_NAME, LAST_CHECKIN_TIME, CHECKIN_INTERVAL FROM dbo.QRTZ_SCHEDULER_STATE ORDER BY INSTANCE_NAME";
@@ -122,5 +173,17 @@ internal static class LegacyClusterSmoke
             var sql = e as SqlException;
             if (sql != null) Console.Error.WriteLine("SQL Number=" + sql.Number + " State=" + sql.State);
         }
+    }
+}
+
+public class LegacyClusterJob : IJob
+{
+    public void Execute(IJobExecutionContext context)
+    {
+        string node = context.Scheduler.SchedulerInstanceId;
+        string job = context.JobDetail.Key.Name;
+        Console.WriteLine("CLUSTER_JOB_BEGIN|" + node + "|" + job + "|" + context.FireInstanceId);
+        Thread.Sleep(1500);
+        Console.WriteLine("CLUSTER_JOB_END|" + node + "|" + job + "|" + context.FireInstanceId);
     }
 }

@@ -32,3 +32,6 @@ Po C09.7.2 PASS: `pwsh -NoProfile -File ./Invoke-LegacySmoke.ps1 -Mode ado-verif
 
 ## C09.8.1
 Po C09.7.3 PASS: `pwsh -NoProfile -File ./Invoke-LegacyClusterSmoke.ps1`. Jeden przebieg, bez innych schedulerów. Potem SQL 12 jako administrator. Nie ponawiać przed oceną zachowanych wpisów state. Dokument 26.
+
+## C09.8.2
+Po C09.8.1b PASS i sprawdzeniu braku sesji: `pwsh -NoProfile -File ./Invoke-LegacyClusterJobs.ps1`. Po zakończeniu SQL 13 jako administrator. Jeden przebieg; logi w katalogu tymczasowym. Nie usuwać state i nie ponawiać przed oceną. Dokument 30.

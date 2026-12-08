@@ -113,3 +113,6 @@ C08.1 powtórzony na 237e320 PASS (offline). [Preflight](../compatibility/09-SQL
 
 ## C09.8.1b
 [Stan po Shutdown](../compatibility/29-LEGACY-CLUSTER-POST-SHUTDOWN.md): trzy zachowane wpisy state, STATE_ACCESS i TRIGGER_ACCESS. PASS dla dwóch kontroli; jobs/triggers/fired/sessions PENDING.
+
+## C09.8.1b–2
+Post-shutdown wszystkie przedstawione kontrole PASS; [clustered jobs](../compatibility/30-LEGACY-CLUSTERED-JOBS.md) przygotowane, oczekują lokalnego testu.

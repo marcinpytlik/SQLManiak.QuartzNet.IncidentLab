@@ -56,3 +56,5 @@ Kod reproduktora: [Quartz22CompatibilityTest](../../experiments/Quartz22Compatib
 28. [Kompilacja Legacy Reference i środowisko wykonawcze](28-LEGACY-BUILD-AND-RUNTIME.md)
 
 29. [Stan klastra po Shutdown](29-LEGACY-CLUSTER-POST-SHUTDOWN.md)
+
+30. [Legacy clustered jobs](30-LEGACY-CLUSTERED-JOBS.md)
