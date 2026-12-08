@@ -2,7 +2,7 @@
 
 ## Stan projektu
 
-Phase 00 — zamknięta dokumentacyjnie (PR #1). Phase 01.1 — fundament repozytorium, oczekuje walidacji lokalnej. Implementacja i pomiary jeszcze nie zostały wykonane.
+Phase 00 — zamknięta dokumentacyjnie (PR #1). Phase 01.1 — zamknięta po lokalnej walidacji 49/49. Phase 01.2 — architektura przygotowana do przeglądu. Implementacja i pomiary jeszcze nie zostały wykonane.
 
 ## Jak czytać dokumentację
 
@@ -10,7 +10,8 @@ Phase 00 — zamknięta dokumentacyjnie (PR #1). Phase 01.1 — fundament repozy
 2. [Phase 00.2 — Projekt eksperymentów](docs/phases/PHASE-00.2-EXPERIMENT-DESIGN.md).
 3. [Phase 00.3 — Zamknięcie i macierz wymagań](docs/phases/PHASE-00.3-PROJECT-CHARTER-CLOSURE.md).
 4. [Phase 01.1 — Fundament repozytorium](docs/phases/PHASE-01.1-REPOSITORY-FOUNDATION.md).
-5. [Zasady współpracy](CONTRIBUTING.md), [bezpieczeństwo](SECURITY.md), [historia zmian](CHANGELOG.md).
+5. [Phase 01.2 — Architektura rozwiązania](docs/phases/PHASE-01.2-SOLUTION-ARCHITECTURE.md), [topologia](docs/architecture/LAB-ARCHITECTURE.md), [rejestr ADR](docs/adr/README.md).
+6. [Zasady współpracy](CONTRIBUTING.md), [bezpieczeństwo](SECURITY.md), [historia zmian](CHANGELOG.md).
 
 ## Uruchomienie na obecnym etapie
 
@@ -97,7 +98,7 @@ Toxiproxy emuluje wybrane zakłócenia strumienia TCP, a nie wszystkie zachowani
 | 07 | Pomiary referencyjne |
 | 08 | Blokowanie i blokady SQL |
 | 09 | Wymuszanie awarii komunikacji |
-| 10 | Connection Pool Exhaustion |
+| 10 | Wyczerpanie puli połączeń |
 | 11 | Awaria i odzyskanie schedulera |
 | 12 | Współbieżność i presja zasobów |
 | 13 | Odtworzenie incydentu złożonego |

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Phase 01.2 — Architektura rozwiązania
+- Topologia, granice komponentów oraz ADR-001–012.
+- Zamknięcie Phase 01.1: lokalny wynik 49/49, exit code 0.
+- Architektura oczekuje akceptacji; brak implementacji i testów runtime.
+
 ### Phase 01.1 — Fundament repozytorium
 - Struktura katalogów i reguły Git.
 - Polskie zasady współpracy i bezpieczeństwa.
