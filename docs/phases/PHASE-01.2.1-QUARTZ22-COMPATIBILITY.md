@@ -125,3 +125,6 @@ Post-shutdown wszystkie przedstawione kontrole PASS; [clustered jobs](../compati
 
 ## C09.8.3b
 [Recovery funkcjonalne i anomalia TriggerKey](../compatibility/35-LEGACY-RECOVERY-TRIGGER-KEY-ANOMALY.md): launcher exit 1, poprawka oczekuje regresji, metadane SQL 14 PENDING. Nie ponawiać przed cleanup.
+
+## C09.8.3b.1
+Metadane recovery job PASS; [cleanup przed regresją](../compatibility/36-LEGACY-RECOVERY-CLEANUP-AND-RETEST.md) przygotowany. Retest PENDING.

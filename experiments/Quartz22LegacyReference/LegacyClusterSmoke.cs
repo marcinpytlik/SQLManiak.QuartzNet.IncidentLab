@@ -126,6 +126,79 @@ internal static class LegacyClusterSmoke
         return code;
     }
 
+    internal static int CleanupRecoveryJob()
+    {
+        IScheduler scheduler = null;
+        int code = 1;
+        try {
+            using (var cn = new SqlConnection(Builder("Quartz22RecoveryCleanupGuard").ConnectionString)) {
+                cn.Open();
+                using (var cmd = cn.CreateCommand()) {
+                    cmd.CommandTimeout = 5;
+                    cmd.CommandText = @"SELECT CASE WHEN DB_NAME()=N'Quartz22LegacyLab'
+                        AND CAST(SERVERPROPERTY('ProductVersion') AS nvarchar(128))=N'16.0.4265.3'
+                        AND (SELECT COUNT(*) FROM dbo.QRTZ_JOB_DETAILS)=1
+                        AND EXISTS(SELECT 1 FROM dbo.QRTZ_JOB_DETAILS WHERE SCHED_NAME=N'Quartz22LegacyCluster'
+                            AND JOB_NAME=N'RecoveryJob' AND JOB_GROUP=N'RecoveryLab'
+                            AND JOB_CLASS_NAME=N'LegacyRecoverableJob, Quartz22LegacyReference'
+                            AND IS_DURABLE=1 AND REQUESTS_RECOVERY=1)
+                        AND NOT EXISTS(SELECT 1 FROM dbo.QRTZ_TRIGGERS)
+                        AND NOT EXISTS(SELECT 1 FROM dbo.QRTZ_SIMPLE_TRIGGERS)
+                        AND NOT EXISTS(SELECT 1 FROM dbo.QRTZ_FIRED_TRIGGERS)
+                        AND (SELECT COUNT(*) FROM dbo.QRTZ_SCHEDULER_STATE)=2
+                        AND NOT EXISTS(SELECT 1 FROM dbo.QRTZ_SCHEDULER_STATE WHERE SCHED_NAME<>N'Quartz22LegacyCluster'
+                            OR INSTANCE_NAME NOT IN(N'NODE01',N'NODE02') OR CHECKIN_INTERVAL<>7500)
+                        THEN 1 ELSE 0 END";
+                    if ((int)cmd.ExecuteScalar() != 1)
+                        throw new InvalidOperationException("Unexpected lab state; refusing cleanup");
+                }
+            }
+            Console.WriteLine("PASS: Scoped recovery cleanup guard");
+            var builder = Builder("Quartz22RecoveryCleanup");
+            var props = new NameValueCollection {
+                ["quartz.scheduler.instanceName"] = Name,
+                ["quartz.scheduler.instanceId"] = "CLEANUP",
+                ["quartz.threadPool.type"] = "Quartz.Simpl.SimpleThreadPool, Quartz",
+                ["quartz.threadPool.threadCount"] = "3",
+                ["quartz.threadPool.threadPriority"] = "Normal",
+                ["quartz.jobStore.type"] = "Quartz.Impl.AdoJobStore.JobStoreTX, Quartz",
+                ["quartz.jobStore.driverDelegateType"] = "Quartz.Impl.AdoJobStore.SqlServerDelegate, Quartz",
+                ["quartz.jobStore.tablePrefix"] = "dbo.QRTZ_",
+                ["quartz.jobStore.dataSource"] = "cluster",
+                ["quartz.jobStore.clustered"] = "true",
+                ["quartz.jobStore.useDBLocks"] = "true",
+                ["quartz.jobStore.useProperties"] = "true",
+                ["quartz.dataSource.cluster.provider"] = "SqlServer-20",
+                ["quartz.dataSource.cluster.connectionString"] = builder.ConnectionString
+            };
+            scheduler = new StdSchedulerFactory(props).GetScheduler();
+
+            var meta = scheduler.GetMetaData();
+            if (scheduler.IsStarted || !meta.JobStoreClustered || meta.JobStoreType != typeof(JobStoreTX)
+                || meta.SchedulerName != Name || meta.SchedulerInstanceId != "CLEANUP")
+                throw new InvalidOperationException("Unexpected cleanup scheduler");
+            var key = new JobKey("RecoveryJob", "RecoveryLab");
+            var job = scheduler.GetJobDetail(key);
+            if (job == null || !job.Durable || !job.RequestsRecovery || job.JobType != typeof(LegacyRecoverableJob)
+                || scheduler.GetTriggersOfJob(key).Count != 0)
+                throw new InvalidOperationException("Unexpected job; refusing cleanup");
+            if (!scheduler.DeleteJob(key) || scheduler.CheckExists(key))
+                throw new InvalidOperationException("Scoped DeleteJob failed");
+            Console.WriteLine("PASS: RecoveryJob deleted via Quartz API; scheduler not started");
+            code = 0;
+        } catch (Exception e) { Report(e); }
+        finally {
+            if (scheduler != null) {
+                try {
+                    scheduler.Shutdown(true);
+                    if (!scheduler.GetMetaData().Shutdown) throw new InvalidOperationException("Shutdown failed");
+                    Console.WriteLine("PASS: Cleanup scheduler stopped");
+                } catch (Exception e) { Report(e); code = code == 0 ? 2 : 3; }
+            }
+        }
+        return code;
+    }
+
     internal static int Observe(bool preflight, bool retained = false)
     {
         try {

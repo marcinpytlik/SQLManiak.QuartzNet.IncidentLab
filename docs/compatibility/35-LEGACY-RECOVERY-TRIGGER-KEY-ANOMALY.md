@@ -26,3 +26,6 @@ Zachowanie binarium jest zgodne z błędem kolejności argumentów w źródle. N
 ## Bramka
 
 Funkcjonalne recovery potwierdzone; pierwotny automatyczny test FAIL z powodu rozbieżności klucza. Poprawka oczekuje walidacji. Nie ponawiam eksperymentu na istniejącym jobie. Najpierw wykonam właściwy SQL 14 i potwierdzę metadane retained joba; następnie przygotuję kontrolowany cleanup i powtórzenie testu. Nie kasuję danych w tym commicie.
+
+## Uzupełnienie metadanych
+Potwierdziłem jeden rekord Quartz22LegacyCluster/RecoveryLab/RecoveryJob, JOB_CLASS_NAME=LegacyRecoverableJob, Quartz22LegacyReference, IS_DURABLE=1, REQUESTS_RECOVERY=1. Łącznie z wcześniejszymi odczytami SQL potwierdzam stan po odzyskaniu. Nie otrzymałem osobnego PRINT SQL 14. Pierwotny exit 1 pozostaje, retest wymagany.

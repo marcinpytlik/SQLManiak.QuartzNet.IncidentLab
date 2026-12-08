@@ -41,3 +41,6 @@ Po C09.8.2 PASS oraz SQL 13 bez sesji: `pwsh -NoProfile -File ./Invoke-LegacyClu
 
 ## C09.8.3b
 Po PASS idle recovery i SQL 13: `pwsh -NoProfile -File ./Invoke-LegacyRunningJobRecovery.ps1` jeden raz, bez równoległych schedulerów. Potem SQL 14 jako administrator. Zachować durable job i state do cleanup. Dokument 34.
+
+## C09.8.3b.1
+Po potwierdzeniu metadanych SQL 14 i braku sesji: `pwsh -NoProfile -File ./Invoke-LegacyRecoveryJobCleanup.ps1`. Następnie SQL 15 jako administrator. Dopiero po PASS ponowić running recovery i SQL 14. Dokument 36.
