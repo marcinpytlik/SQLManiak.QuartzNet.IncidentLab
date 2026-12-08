@@ -30,3 +30,5 @@ Kod reproduktora: [Quartz22CompatibilityTest](../../experiments/Quartz22Compatib
 15. [Inicjalizacja AdoJobStore](15-ADOJOBSTORE-INITIALIZATION.md)
 
 16. [Bariery runtime AdoJobStore](16-ADOJOBSTORE-RUNTIME-BARRIERS.md)
+
+17. [Potwierdzone bariery runtime](17-CONFIRMED-RUNTIME-BARRIERS.md)
