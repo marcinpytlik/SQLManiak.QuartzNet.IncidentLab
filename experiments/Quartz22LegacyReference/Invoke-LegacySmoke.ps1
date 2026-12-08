@@ -1,3 +1,4 @@
+param([ValidateSet('start-stop','ram-job')][string]$Mode = 'start-stop')
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
@@ -9,7 +10,7 @@ try {
     $info = [System.Diagnostics.ProcessStartInfo]::new()
     $info.FileName = $exe
     $info.UseShellExecute = $false
-    $info.ArgumentList.Add('start-stop')
+    $info.ArgumentList.Add($Mode)
     $process = [System.Diagnostics.Process]::Start($info)
     try {
         if (-not $process.WaitForExit(60000)) {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Specialized;
+using System.Threading;
 using Quartz;
 using Quartz.Impl;
 
@@ -7,9 +8,9 @@ internal static class Program
 {
     private static int Main(string[] args)
     {
-        if (args.Length != 1 || args[0] != "start-stop")
+        if (args.Length != 1 || (args[0] != "start-stop" && args[0] != "ram-job"))
         {
-            Console.Error.WriteLine("Usage: start-stop");
+            Console.Error.WriteLine("Usage: start-stop | ram-job");
             return 64;
         }
 
@@ -42,6 +43,18 @@ internal static class Program
             if (!scheduler.GetMetaData().Started)
                 throw new InvalidOperationException("Scheduler not started");
             Console.WriteLine("PASS: Scheduler started");
+            if (args[0] == "ram-job")
+            {
+                var job = JobBuilder.Create<LegacyTestJob>()
+                    .WithIdentity("TestJob", "Compatibility").Build();
+                var trigger = TriggerBuilder.Create()
+                    .WithIdentity("TestTrigger", "Compatibility").StartNow().Build();
+                scheduler.ScheduleJob(job, trigger);
+                Console.WriteLine("PASS: Job scheduled");
+                if (!LegacyTestJob.Completed.Wait(TimeSpan.FromSeconds(15)))
+                    throw new TimeoutException("Job execution timeout");
+                Console.WriteLine("PASS: Job executed");
+            }
             code = 0;
         }
         catch (Exception ex)
@@ -58,6 +71,16 @@ internal static class Program
                     if (!scheduler.GetMetaData().Shutdown)
                         throw new InvalidOperationException("Scheduler not stopped");
                     Console.WriteLine("PASS: Scheduler stopped");
+                    if (args[0] == "ram-job" && code == 0)
+                    {
+                        if (LegacyTestJob.ExecutionCount != 1)
+                        {
+                            Console.Error.WriteLine("FAIL: Expected exactly one observed execution");
+                            code = 1;
+                        }
+                        else
+                            Console.WriteLine("PASS: Execution count=1");
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -68,5 +91,20 @@ internal static class Program
         }
         Console.WriteLine("RESULT: ExitCode=" + code);
         return code;
+    }
+}
+
+public class LegacyTestJob : IJob
+{
+    public static readonly ManualResetEventSlim Completed = new ManualResetEventSlim(false);
+    private static int executionCount;
+    public static int ExecutionCount { get { return Volatile.Read(ref executionCount); } }
+
+    public void Execute(IJobExecutionContext context)
+    {
+        Interlocked.Increment(ref executionCount);
+        Console.WriteLine("JOB EXECUTED: " + DateTime.UtcNow.ToString("O"));
+        Console.WriteLine("Thread ID: " + Environment.CurrentManagedThreadId);
+        Completed.Set();
     }
 }

@@ -83,3 +83,6 @@ C08.1 powtórzony na 237e320 PASS (offline). [Preflight](../compatibility/09-SQL
 
 ## C08.4.3 i C09.1–3
 [Legacy Reference](../compatibility/18-LEGACY-REFERENCE-PREFLIGHT.md): cleanup 5/5 PASS; preflight wskazuje net481. Projekt i smoke przygotowane, oczekują lokalnej kompilacji i wykonania.
+
+## C09.3–4
+[Legacy Smoke](../compatibility/19-LEGACY-SMOKE-RESULTS.md) PASS, naturalny exit 0. C09.4 ram-job przygotowany; oczekuje lokalnej walidacji.
