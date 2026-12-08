@@ -2,7 +2,7 @@
 
 ## Stan projektu
 
-Phase 00 — zamknięta dokumentacyjnie (PR #1). Phase 01.1 — zamknięta po lokalnej walidacji 49/49. Phase 01.2 — architektura w rewizji. Phase 01.2.1 — eksperyment Quartz 2.2 na .NET 10: start i jedno zadanie RAMJobStore PASS, shutdown FAIL. Pomiary incydentu jeszcze niewykonane.
+Phase 00 — zamknięta dokumentacyjnie (PR #1). Phase 01.1 — zamknięta po lokalnej walidacji 49/49. Phase 01.2 — architektura w rewizji. Phase 01.2.1 — eksperyment Quartz 2.2 na .NET 10: start i jedno zadanie RAMJobStore PASS, shutdown FAIL. LAB A (net481) — RAMJobStore, AdoJobStore i trwałe zadania PASS; trzyprocesowy cluster check-in PASS, walidacja SQL po zatrzymaniu oczekuje wykonania. Pomiary incydentu jeszcze niewykonane.
 
 ## Jak czytać dokumentację
 
@@ -15,6 +15,8 @@ Phase 00 — zamknięta dokumentacyjnie (PR #1). Phase 01.1 — zamknięta po lo
 7. [Zasady współpracy](CONTRIBUTING.md), [bezpieczeństwo](SECURITY.md), [historia zmian](CHANGELOG.md).
 
 ## Uruchomienie na obecnym etapie
+
+**LAB A — Legacy Reference:** [instrukcja kompilacji i runtime](docs/compatibility/28-LEGACY-BUILD-AND-RUNTIME.md), [instrukcje eksperymentów](experiments/Quartz22LegacyReference/README.md). Kompilujemy własny kod net481 przy użyciu współczesnego SDK .NET 10, bez rekompilacji Quartz 2.2.0. SQL Server działa w lokalnym kontenerze; aplikacja legacy działa na Windows.
 
 Wymagania walidacji szkieletu: Git i PowerShell 7.x. Z katalogu repozytorium uruchom `pwsh -NoProfile -File ./scripts/validation/Test-RepositoryFoundation.ps1`. Dostępny jest izolowany reproduktor zgodności w experiments; nie ma jeszcze docelowego solution ani Compose. Docelowe wymagania: .NET 10 SDK, Docker Desktop z Compose, SQL Server 2022 Developer w kontenerze oraz PowerShell 7.6. Konkretne wersje i instrukcje uruchomienia pojawią się w Phase 01.3 i 02.
 

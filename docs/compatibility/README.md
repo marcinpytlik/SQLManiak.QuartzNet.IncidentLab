@@ -52,3 +52,5 @@ Kod reproduktora: [Quartz22CompatibilityTest](../../experiments/Quartz22Compatib
 26. [Legacy cluster check-in](26-LEGACY-CLUSTER-CHECKIN.md)
 
 27. [Wyniki legacy cluster check-in](27-LEGACY-CLUSTER-CHECKIN-RESULTS.md)
+
+28. [Kompilacja Legacy Reference i środowisko wykonawcze](28-LEGACY-BUILD-AND-RUNTIME.md)
