@@ -26,3 +26,6 @@ Po C09.7.1 PASS uruchom `pwsh -NoProfile -File ./Invoke-LegacySmoke.ps1 -Mode ad
 
 ## C09.7.3
 Po C09.7.2 PASS: `pwsh -NoProfile -File ./Invoke-LegacySmoke.ps1 -Mode ado-verify`, następnie SQL 10. Dopiero po potwierdzeniu wyników: `-Mode ado-cleanup` i SQL 11. Nie uruchamiać równolegle. Tryb cleanup usuwa tylko dedykowany job przez API Quartz. Dokument 25.
+
+## C09.8.1
+Po C09.7.3 PASS: `pwsh -NoProfile -File ./Invoke-LegacyClusterSmoke.ps1`. Jeden przebieg, bez innych schedulerów. Potem SQL 12 jako administrator. Nie ponawiać przed oceną zachowanych wpisów state. Dokument 26.

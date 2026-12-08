@@ -8,6 +8,12 @@ internal static class Program
 {
     private static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "cluster-node")
+            return LegacyClusterSmoke.RunNode(args[1]);
+        if (args.Length == 1 && args[0] == "cluster-preflight")
+            return LegacyClusterSmoke.Observe(true);
+        if (args.Length == 1 && args[0] == "cluster-observe")
+            return LegacyClusterSmoke.Observe(false);
         if (args.Length == 1 && args[0] == "ado-verify")
             return LegacyAdoInit.Run(verify: true);
         if (args.Length == 1 && args[0] == "ado-cleanup")

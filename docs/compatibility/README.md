@@ -48,3 +48,5 @@ Kod reproduktora: [Quartz22CompatibilityTest](../../experiments/Quartz22Compatib
 24. [Legacy persistent execution](24-LEGACY-PERSISTENT-EXECUTION.md)
 
 25. [Legacy persistence and cleanup](25-LEGACY-PERSISTENCE-AND-CLEANUP.md)
+
+26. [Legacy cluster check-in](26-LEGACY-CLUSTER-CHECKIN.md)

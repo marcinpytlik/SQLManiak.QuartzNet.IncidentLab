@@ -1,0 +1,126 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Specialized;
+using System.Data.SqlClient;
+using System.Threading;
+using Quartz;
+using Quartz.Impl;
+using Quartz.Impl.AdoJobStore;
+
+internal static class LegacyClusterSmoke
+{
+    private const string Name = "Quartz22LegacyCluster";
+    private static SqlConnectionStringBuilder Builder(string app)
+    {
+        var password = Environment.GetEnvironmentVariable("QUARTZ22_LEGACY_PASSWORD");
+        if (string.IsNullOrEmpty(password)) throw new InvalidOperationException("Missing lab password");
+        return new SqlConnectionStringBuilder {
+            DataSource = "tcp:127.0.0.1,15440", InitialCatalog = "Quartz22LegacyLab",
+            UserID = "quartz22_legacy", Password = password, Pooling = false,
+            ConnectTimeout = 5, ConnectRetryCount = 0, Encrypt = true,
+            TrustServerCertificate = true, PersistSecurityInfo = false, ApplicationName = app
+        };
+    }
+
+    internal static int RunNode(string id)
+    {
+        if (id != "NODE01" && id != "NODE02" && id != "NODE03") return 64;
+        IScheduler scheduler = null;
+        int code = 1;
+        try {
+            var builder = Builder("Quartz22Cluster-" + id);
+            var props = new NameValueCollection {
+                ["quartz.scheduler.instanceName"] = Name,
+                ["quartz.scheduler.instanceId"] = id,
+                ["quartz.threadPool.type"] = "Quartz.Simpl.SimpleThreadPool, Quartz",
+                ["quartz.threadPool.threadCount"] = "3",
+                ["quartz.threadPool.threadPriority"] = "Normal",
+                ["quartz.jobStore.type"] = "Quartz.Impl.AdoJobStore.JobStoreTX, Quartz",
+                ["quartz.jobStore.driverDelegateType"] = "Quartz.Impl.AdoJobStore.SqlServerDelegate, Quartz",
+                ["quartz.jobStore.tablePrefix"] = "dbo.QRTZ_",
+                ["quartz.jobStore.dataSource"] = "cluster",
+                ["quartz.jobStore.clustered"] = "true",
+                ["quartz.jobStore.useDBLocks"] = "true",
+                ["quartz.jobStore.useProperties"] = "true",
+                ["quartz.dataSource.cluster.provider"] = "SqlServer-20",
+                ["quartz.dataSource.cluster.connectionString"] = builder.ConnectionString
+            };
+            scheduler = new StdSchedulerFactory(props).GetScheduler();
+            var meta = scheduler.GetMetaData();
+            if (meta.JobStoreType != typeof(JobStoreTX) || !meta.JobStoreClustered ||
+                meta.SchedulerInstanceId != id || meta.SchedulerName != Name)
+                throw new InvalidOperationException("Unexpected scheduler metadata");
+            scheduler.Start();
+            if (!scheduler.IsStarted) throw new InvalidOperationException("Start failed");
+            Console.WriteLine(id + " START " + DateTime.UtcNow.ToString("O"));
+            Thread.Sleep(TimeSpan.FromSeconds(40));
+            code = 0;
+        } catch (Exception e) { Report(e); }
+        finally {
+            if (scheduler != null) {
+                try {
+                    scheduler.Shutdown(true);
+                    if (!scheduler.GetMetaData().Shutdown) throw new InvalidOperationException("Shutdown failed");
+                    Console.WriteLine(id + " SHUTDOWN " + DateTime.UtcNow.ToString("O"));
+                } catch (Exception e) { Report(e); code = code == 0 ? 2 : 3; }
+            }
+        }
+        return code;
+    }
+
+    internal static int Observe(bool preflight)
+    {
+        try {
+            Dictionary<string,long> first = null;
+            var until = DateTime.UtcNow.AddSeconds(25);
+            do {
+                var rows = new Dictionary<string,long>();
+                using (var cn = new SqlConnection(Builder("Quartz22ClusterObserver").ConnectionString)) {
+                    cn.Open();
+                    using (var cmd = cn.CreateCommand()) {
+                        cmd.CommandTimeout = 5;
+                        if (preflight) {
+                            cmd.CommandText = "SELECT (SELECT COUNT(*) FROM dbo.QRTZ_SCHEDULER_STATE)+(SELECT COUNT(*) FROM dbo.QRTZ_JOB_DETAILS)+(SELECT COUNT(*) FROM dbo.QRTZ_TRIGGERS)+(SELECT COUNT(*) FROM dbo.QRTZ_FIRED_TRIGGERS)";
+                            if ((int)cmd.ExecuteScalar() != 0) throw new InvalidOperationException("Lab is not empty; inspect before retry");
+                            Console.WriteLine("PASS: Empty preflight state");
+                            return 0;
+                        }
+                        cmd.CommandText = "SELECT SCHED_NAME, INSTANCE_NAME, LAST_CHECKIN_TIME, CHECKIN_INTERVAL FROM dbo.QRTZ_SCHEDULER_STATE ORDER BY INSTANCE_NAME";
+                        using (var reader = cmd.ExecuteReader()) {
+                            while (reader.Read()) {
+                                var name = reader.GetString(0); var id = reader.GetString(1);
+                                var ticks = reader.GetInt64(2); var interval = reader.GetInt64(3);
+                                Console.WriteLine(DateTime.UtcNow.ToString("O") + " " + name + " " + id +
+                                    " lastCheckin=" + new DateTime(ticks, DateTimeKind.Utc).ToString("O") + " intervalMs=" + interval);
+                                if (name != Name || (id != "NODE01" && id != "NODE02" && id != "NODE03"))
+                                    throw new InvalidOperationException("Unexpected scheduler identity");
+                                if (interval != 7500) throw new InvalidOperationException("Unexpected check-in interval");
+                                rows.Add(id, ticks);
+                            }
+                        }
+                    }
+                }
+                if (rows.Count == 3) {
+                    if (first == null) first = rows;
+                    else if (rows["NODE01"] > first["NODE01"] && rows["NODE02"] > first["NODE02"] && rows["NODE03"] > first["NODE03"]) {
+                        Console.WriteLine("PASS: Three distinct nodes and advancing check-ins");
+                        return 0;
+                    }
+                }
+                Thread.Sleep(1000);
+            } while (DateTime.UtcNow < until);
+            Console.Error.WriteLine("FAIL: Check-in observation deadline");
+            return 1;
+        } catch (Exception e) { Report(e); return 1; }
+    }
+
+    private static void Report(Exception e)
+    {
+        for (; e != null; e = e.InnerException) {
+            Console.Error.WriteLine(e.GetType().FullName + " HResult=" + e.HResult.ToString("X8"));
+            Console.Error.WriteLine(e.StackTrace);
+            var sql = e as SqlException;
+            if (sql != null) Console.Error.WriteLine("SQL Number=" + sql.Number + " State=" + sql.State);
+        }
+    }
+}
