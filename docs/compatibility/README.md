@@ -42,3 +42,5 @@ Kod reproduktora: [Quartz22CompatibilityTest](../../experiments/Quartz22Compatib
 21. [Legacy AdoJobStore initialization](21-LEGACY-ADOJOBSTORE-INITIALIZATION.md)
 
 22. [Wynik Legacy AdoJobStore](22-LEGACY-ADOJOBSTORE-RESULTS.md)
+
+23. [Legacy persistent registration](23-LEGACY-PERSISTENT-REGISTRATION.md)

@@ -17,3 +17,6 @@ Po sprawdzeniu kontekstu desktop-linux, etykiety, obrazu, stanu i mapowania port
 
 ## C09.6.1
 C09.6: direct provider, init/start/shutdown PASS (ecf983a), exit 0. Przed kolejnym eksperymentem uruchom sql/08-validate-ado-init-state.sql jako administrator w labie. Nie usuwaj wierszy QRTZ_LOCKS. Oczekujemy braku sesji i zadań/triggerów/state. Szczegóły w dokumencie 22.
+
+## C09.7.1
+Po C09.6.1 PASS: `pwsh -NoProfile -File ./Invoke-LegacySmoke.ps1 -Mode ado-register`. Następnie sql/09-validate-persistent-registration.sql jako administrator. Nie uruchamiać żadnego schedulera LAB A do dalszej procedury, nie powtarzać rejestracji. Trigger ma termin UTC +7 dni, nie jest bezterminowo wstrzymany. Szczegóły dokument 23.

@@ -8,11 +8,13 @@ internal static class Program
 {
     private static int Main(string[] args)
     {
+        if (args.Length == 1 && args[0] == "ado-register")
+            return LegacyAdoInit.Run(register: true);
         if (args.Length == 1 && args[0] == "ado-init")
             return LegacyAdoInit.Run();
         if (args.Length != 1 || (args[0] != "start-stop" && args[0] != "ram-job"))
         {
-            Console.Error.WriteLine("Usage: start-stop | ram-job | ado-init");
+            Console.Error.WriteLine("Usage: start-stop | ram-job | ado-init | ado-register");
             return 64;
         }
 

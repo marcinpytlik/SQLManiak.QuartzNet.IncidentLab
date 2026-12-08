@@ -95,3 +95,6 @@ C08.1 powtórzony na 237e320 PASS (offline). [Preflight](../compatibility/09-SQL
 
 ## C09.6–6.1
 [Legacy AdoJobStore — lifecycle PASS](../compatibility/22-LEGACY-ADOJOBSTORE-RESULTS.md), naturalny exit 0. Kontrola stanu po inicjalizacji oczekuje wykonania. C09.7 zablokowany do potwierdzenia stanu.
+
+## C09.6.1–C09.7.1
+[Kontrola i trwała rejestracja](../compatibility/23-LEGACY-PERSISTENT-REGISTRATION.md): post-init PASS dla przedstawionych wyników, ado-register przygotowany; oczekuje lokalnego testu.

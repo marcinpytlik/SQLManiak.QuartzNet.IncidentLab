@@ -7,7 +7,7 @@ using Quartz.Impl.AdoJobStore;
 
 internal static class LegacyAdoInit
 {
-    internal static int Run()
+    internal static int Run(bool register = false)
     {
         var password = Environment.GetEnvironmentVariable("QUARTZ22_LEGACY_PASSWORD");
         if (string.IsNullOrEmpty(password))
@@ -32,7 +32,7 @@ internal static class LegacyAdoInit
                 Encrypt = true,
                 TrustServerCertificate = true,
                 PersistSecurityInfo = false,
-                ApplicationName = "Quartz22LegacyAdoInit"
+                ApplicationName = register ? "Quartz22LegacyAdoRegister" : "Quartz22LegacyAdoInit"
             };
             var properties = new NameValueCollection
             {
@@ -79,12 +79,40 @@ internal static class LegacyAdoInit
             if (scheduler.GetMetaData().JobStoreType != typeof(JobStoreTX))
                 throw new InvalidOperationException("Unexpected JobStore type");
             Console.WriteLine("PASS: JobStoreTX initialized");
+            if (register)
+            {
+                stage = "Persistent registration";
+                if (scheduler.IsStarted)
+                    throw new InvalidOperationException("Scheduler unexpectedly started");
+                var jobKey = new JobKey("PersistentTestJob", "LegacyLab");
+                var triggerKey = new TriggerKey("PersistentTestTrigger", "LegacyLab");
+                if (scheduler.CheckExists(jobKey) || scheduler.CheckExists(triggerKey))
+                    throw new InvalidOperationException("Existing test identity; inspect before retry");
+                var job = JobBuilder.Create<LegacyTestJob>()
+                    .WithIdentity(jobKey).StoreDurably().Build();
+                // Odległy termin zapobiega przypadkowemu wykonaniu przy kolejnym starcie.
+                var trigger = TriggerBuilder.Create()
+                    .WithIdentity(triggerKey)
+                    .ForJob(jobKey)
+                    .StartAt(DateTimeOffset.UtcNow.AddDays(7))
+                    .Build();
+                var firstFire = scheduler.ScheduleJob(job, trigger);
+                if (!scheduler.CheckExists(jobKey) || !scheduler.CheckExists(triggerKey)
+                    || scheduler.IsStarted || LegacyTestJob.ExecutionCount != 0)
+                    throw new InvalidOperationException("Registration validation failed");
+                Console.WriteLine("PASS: Persistent job and trigger registered");
+                Console.WriteLine("First fire UTC: " + firstFire.UtcDateTime.ToString("O"));
+                Console.WriteLine("PASS: Scheduler not started; execution count=0");
+            }
+            else
+            {
             stage = "Start";
             Console.WriteLine("STEP: Start");
             scheduler.Start();
             if (!scheduler.GetMetaData().Started)
                 throw new InvalidOperationException("Scheduler not started");
             Console.WriteLine("PASS: Scheduler started");
+            }
             exitCode = 0;
         }
         catch (Exception ex)
@@ -102,6 +130,8 @@ internal static class LegacyAdoInit
                     if (!scheduler.GetMetaData().Shutdown)
                         throw new InvalidOperationException("Scheduler not stopped");
                     Console.WriteLine("PASS: Scheduler stopped");
+                    if (register && LegacyTestJob.ExecutionCount != 0)
+                        throw new InvalidOperationException("Unexpected execution");
                 }
                 catch (Exception ex)
                 {
