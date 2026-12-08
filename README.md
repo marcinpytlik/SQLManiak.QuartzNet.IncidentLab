@@ -2,7 +2,7 @@
 
 ## Stan projektu
 
-Phase 00 — zamknięta dokumentacyjnie (PR #1). Phase 01.1 — zamknięta po lokalnej walidacji 49/49. Phase 01.2 — architektura przygotowana do przeglądu. Implementacja i pomiary jeszcze nie zostały wykonane.
+Phase 00 — zamknięta dokumentacyjnie (PR #1). Phase 01.1 — zamknięta po lokalnej walidacji 49/49. Phase 01.2 — architektura w rewizji. Phase 01.2.1 — eksperyment Quartz 2.2 na .NET 10: start i jedno zadanie RAMJobStore PASS, shutdown FAIL. Pomiary incydentu jeszcze niewykonane.
 
 ## Jak czytać dokumentację
 
@@ -11,11 +11,12 @@ Phase 00 — zamknięta dokumentacyjnie (PR #1). Phase 01.1 — zamknięta po lo
 3. [Phase 00.3 — Zamknięcie i macierz wymagań](docs/phases/PHASE-00.3-PROJECT-CHARTER-CLOSURE.md).
 4. [Phase 01.1 — Fundament repozytorium](docs/phases/PHASE-01.1-REPOSITORY-FOUNDATION.md).
 5. [Phase 01.2 — Architektura rozwiązania](docs/phases/PHASE-01.2-SOLUTION-ARCHITECTURE.md), [topologia](docs/architecture/LAB-ARCHITECTURE.md), [rejestr ADR](docs/adr/README.md).
-6. [Zasady współpracy](CONTRIBUTING.md), [bezpieczeństwo](SECURITY.md), [historia zmian](CHANGELOG.md).
+6. [Phase 01.2.1 — Badanie zgodności](docs/phases/PHASE-01.2.1-QUARTZ22-COMPATIBILITY.md), [wyniki](docs/compatibility/README.md), [reproduktor](experiments/Quartz22CompatibilityTest/README.md).
+7. [Zasady współpracy](CONTRIBUTING.md), [bezpieczeństwo](SECURITY.md), [historia zmian](CHANGELOG.md).
 
 ## Uruchomienie na obecnym etapie
 
-Wymagania walidacji szkieletu: Git i PowerShell 7.x. Z katalogu repozytorium uruchom `pwsh -NoProfile -File ./scripts/validation/Test-RepositoryFoundation.ps1`. Nie ma jeszcze uruchamialnych projektów .NET ani Compose. Docelowe wymagania: .NET 10 SDK, Docker Desktop z Compose, SQL Server 2022 Developer w kontenerze oraz PowerShell 7.6. Konkretne wersje i instrukcje uruchomienia pojawią się w Phase 01.3 i 02.
+Wymagania walidacji szkieletu: Git i PowerShell 7.x. Z katalogu repozytorium uruchom `pwsh -NoProfile -File ./scripts/validation/Test-RepositoryFoundation.ps1`. Dostępny jest izolowany reproduktor zgodności w experiments; nie ma jeszcze docelowego solution ani Compose. Docelowe wymagania: .NET 10 SDK, Docker Desktop z Compose, SQL Server 2022 Developer w kontenerze oraz PowerShell 7.6. Konkretne wersje i instrukcje uruchomienia pojawią się w Phase 01.3 i 02.
 
 ## Cel
 Odtworzyć w izolowanym laboratorium zachowanie Quartz.NET z trwałym magazynem SQL Server podczas blokad, awarii komunikacji, presji zasobów i odzyskiwania sprawności. Rozróżnić przyczynę incydentu od skutków. Pytanie badawcze: czy aplikacja może utracić dostęp do bazy mimo działającej instancji SQL Server, bez restartu lub failover?
@@ -27,9 +28,10 @@ Inspiracją jest rzeczywisty incydent aplikacyjny trwający około 15 minut, z b
 SELECT * FROM QRTZ_SCHEDULER_STATE;
 ```
 
-Repozytorium jest publiczne, dlatego nie publikujemy nazw produkcyjnych baz, adresów, portów produkcyjnych, identyfikatorów zapytań ani surowej telemetrii incydentu. Dane doświadczalne będą syntetyczne. Nie potwierdzono wersji ani nawet implementacji schedulera na produkcji (Quartz.NET vs Java Quartz). Wyniki POC nie są dowodem przyczyny incydentu.
+Repozytorium jest publiczne, dlatego nie publikujemy nazw produkcyjnych baz, adresów, portów produkcyjnych, identyfikatorów zapytań ani surowej telemetrii incydentu. Dane doświadczalne będą syntetyczne. Właściciel zgłosił Quartz.NET 2.2; dokładny pakiet, runtime i konfiguracja pozostają niezweryfikowane. Wyniki POC nie są dowodem przyczyny incydentu.
 
-## Architektura
+## Architektura (pierwotny projekt, w rewizji)
+Proponowane profile Legacy Reference, Compatibility Experiment i Modern Reference opisano w Phase 01.2.1; poniższy projekt .NET 10 nie jest już jedynym planowanym wariantem.
 Trzy instancje .NET 10 Worker Service z Quartz.NET AdoJobStore i clusteringiem; wspólna baza QuartzLabDB na SQL Server 2022 Developer. Toxiproxy na ścieżce aplikacyjnej; niezależna ścieżka diagnostyczna bez proxy. Docker Desktop/Compose, Microsoft.Data.SqlClient, PowerShell 7.6, Extended Events, Query Store, DMV, xUnit. Port hosta i wersje pakietów ustalimy i przypniemy w kolejnych fazach. Nie przyjmujemy domyślnego interwału check-in bez weryfikacji wersji; ustawienia testowe będą jawne.
 
 ## Hipotezy

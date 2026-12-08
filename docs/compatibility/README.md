@@ -1,0 +1,11 @@
+# Rejestr eksperymentów Quartz 2.2
+
+Wyniki zgłoszone przez właściciela 2026-12-08; nie są powtórzeniem przez autora dokumentacji. Wersje: Quartz NuGet 2.2.0, assembly 2.2.400.0, Common.Logging 2.1.2, runtime 10.0.15, Windows. Ostrzeżenia NU1701 zachowano.
+
+1. [Restore i build](01-RESTORE-AND-BUILD.md)
+2. [ConfigurationManager](02-CONFIGURATION-MANAGER.md)
+3. [Konfiguracja programowa](03-PROGRAMMATIC-CONFIGURATION.md)
+4. [Shutdown](04-SCHEDULER-SHUTDOWN.md)
+5. [Wykonanie zadania RAMJobStore](05-RAMJOBSTORE-EXECUTION.md)
+
+Kod reproduktora: [Quartz22CompatibilityTest](../../experiments/Quartz22CompatibilityTest/README.md).

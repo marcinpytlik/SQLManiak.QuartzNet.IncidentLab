@@ -1,0 +1,49 @@
+# Phase 01.2.1 — Badanie zgodności Quartz.NET 2.2 z .NET 10
+
+Data: 2026-12-08. Status: IN PROGRESS. Właściciel zgłosił Quartz.NET 2.2 jako wersję produkcyjną; dokładny pakiet, runtime, provider, konfiguracja klastra i schemat nadal wymagają prywatnej weryfikacji. W eksperymencie wybrano pakiet 2.2.0, nie dowiedziono jego identyczności z produkcją.
+
+## Wyniki
+Źródło: logi lokalne przekazane przez właściciela, zredagowane do syntetycznego eksperymentu. Nie publikujemy surowych danych produkcyjnych.
+
+| ID | Próba | Wynik |
+|---|---|---|
+| C01 | Restore | PASS z NU1701 |
+| C02 | Build | PASS z NU1701 |
+| C03 | Assembly loading | PASS |
+| C04 | Domyślna fabryka bez ConfigurationManager | FAIL — FileNotFoundException |
+| C05 | Dodanie ConfigurationManager | PASS dla usunięcia poprzedniej bariery; inicjalizacja nadal FAIL — HttpContext |
+| C05.1 | Konfiguracja programowa | PASS — fabryka i scheduler |
+| C06.1 | Start | PASS |
+| C06.2 | Shutdown(true) | FAIL — RemotingException TypeLoadException |
+| C07 | Jednorazowe wykonanie jobu RAMJobStore | PASS dla wejścia do Execute i sygnału zakończenia; całe uruchomienie exit 2 |
+| C08–C11 | SQL, AdoJobStore, clustering, misfire i recovery | NOT TESTED |
+
+[Rejestr eksperymentów](../compatibility/README.md). [Projekt odtwarzający](../../experiments/Quartz22CompatibilityTest/README.md).
+
+## Decyzja architektoniczna proponowana
+- LAB A (Legacy Reference): Quartz 2.2.0, .NET Framework 4.8 na Windows, historyczny provider i schemat do weryfikacji. Priorytet rekonstrukcji.
+- LAB B (Compatibility Experiment): oryginalny Quartz 2.2.0 na .NET 10, izolowany eksperyment, nie kandydat produkcyjny. Brak poprawnego shutdown blokuje dopuszczenie do normalnych testów cyklu życia.
+- LAB C (Modern Reference): współczesna wersja Quartz na .NET 10, wersje do przypięcia. Porównanie całych stosów, nie izolowany efekt wersji Quartz.
+
+Każdy profil używa odrębnych zasobów, osobnego schematu zgodnego z wersją i własnych artefaktów. Nie wolno współdzielić tabel AdoJobStore między wersjami. Sondy A/B z Phase 00.2 oznaczają ścieżki komunikacji, nie nazwy LAB A/B/C. Plan izolacji Windows host/VM i Linux Compose wymaga odrębnej weryfikacji; nie zakładać, że host Windows jest izolowany przez sieci Compose. ADR-001–012 pozostają projektami; korekta architektury przed Phase 01.3.
+
+## Następne kroki
+C08.1: identyfikacja historycznego providera na podstawie pakietu i źródła odpowiedniej wersji.
+C08.2: osobny smoke test połączenia SQL z tym providerem.
+C08.3: historyczny schemat SQL, pochodzenie, SHA-256, osobna baza syntetyczna.
+C08.4: inicjalizacja AdoJobStore.
+C08.5: zapis jobu i triggera, potwierdzenie w SQL.
+C08.6: wykonanie jobu, stan triggera i błędy.
+C08.7: trwałość i ponowne uruchomienie, z rozróżnieniem graceful shutdown i awarii.
+C08.8: clustering/check-in; odpowiada C10. C11: misfire/recovery.
+Przed C08.2–C11 wymagany izolowany cel SQL, preflight, bezpieczny cleanup i limit czasu. W LAB B nie traktować Environment.Exit jako poprawnego shutdown; przy nieusuwalnej barierze ograniczyć zakres i kontynuować na LAB A.
+
+## Bramka
+- [x] Udokumentowano C01–C07 i ograniczenia.
+- [x] Przygotowano projekt odtwarzający, oczekuje ponownego lokalnego uruchomienia.
+- [ ] C08.1: provider i historyczny schemat zweryfikowane.
+- [ ] Wykonano referencyjny smoke test LAB A.
+- [ ] Rozstrzygnięto zakres dalszych prób LAB B oraz zatwierdzono poprawki ADR.
+- [ ] Zatwierdzono przejście do Phase 01.3.
+
+Nie zmieniono oryginalnych DLL. Nie potwierdzono zgodności produkcyjnej ani przyczyny incydentu. Brak oficjalnego wsparcia nie jest równoważny całkowitemu brakowi możliwości wykonania kodu.

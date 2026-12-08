@@ -1,6 +1,6 @@
 # Phase 01.2 — Architektura rozwiązania i ADR
 
-Status: przygotowane do przeglądu. Zależność: Phase 01.1 (lokalna walidacja PASS).
+Status: struktura lokalnie zweryfikowana (12 ADR, 49/49 kontroli, exit 0 na c62f669); rewizja architektury przed akceptacją. Zależność: Phase 01.1 (lokalna walidacja PASS).
 
 ## Zakres
 R01–R19: decyzje projektowe, nie implementacja. [Topologia i komponenty](../architecture/LAB-ARCHITECTURE.md), [rejestr ADR-001–012](../adr/README.md). Kontrakt Phase 00.2 pozostaje nadrzędny dla wartości pomiarowych.
@@ -17,4 +17,4 @@ R01–R19: decyzje projektowe, nie implementacja. [Topologia i komponenty](../ar
 Proponowany dodatkowy projekt Contracts wymaga akceptacji. Nie przypięto jeszcze wersji SDK/pakietów, nie zweryfikowano API Quartz, uprawnień SQL, TLS ani Compose. T13 wymaga dłuższego kontrolowanego jobu; szczegóły w Phase 11. T15 wymaga niezależnego watchdog i pilota zasobów. Progi Phase 00.2 pozostają projektowe. Nie wykonano testów działania architektury.
 
 ## Następny etap
-Phase 01.3: przypięcie wersji, solution i projekty, minimalne testy offline, bez Docker i bez fault injection.
+Najpierw [Phase 01.2.1 — badanie zgodności Quartz 2.2](PHASE-01.2.1-QUARTZ22-COMPATIBILITY.md), następnie decyzja o profilach i rewizja ADR. Phase 01.3 pozostaje wstrzymana do akceptacji. Lokalny test struktury nie weryfikował wszystkich linków ani działania architektury.

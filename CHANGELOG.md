@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Phase 01.2.1 — Badanie zgodności Quartz 2.2
+- Zapis lokalnych wyników C01–C07: start i wykonanie jednego zadania RAMJobStore PASS, shutdown FAIL.
+- Reproduktor net10.0 z trzema trybami i zachowanym NU1701.
+- Proponowana rewizja architektury: Legacy, Compatibility, Modern; AdoJobStore nadal NOT TESTED.
+
 ### Phase 01.2 — Architektura rozwiązania
 - Topologia, granice komponentów oraz ADR-001–012.
 - Zamknięcie Phase 01.1: lokalny wynik 49/49, exit code 0.
