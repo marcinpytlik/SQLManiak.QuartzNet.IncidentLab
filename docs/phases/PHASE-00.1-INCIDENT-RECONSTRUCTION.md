@@ -1,96 +1,87 @@
-# Phase 00.1 — Incident Reconstruction & Evidence Classification
+# Phase 00.1 — Rekonstrukcja incydentu i klasyfikacja dowodów
 
-Date: 2026-12-08. Status: DRAFT — awaiting review. No experiments executed.
+Data: 2026-12-08. Status: PROJEKT DO AKCEPTACJI. Nie wykonano eksperymentów.
 
-## 1. Purpose and boundaries
+## 1. Cel i granice
+Odtworzyć zgłoszony incydent komunikacji aplikacji z bazą jako testowalny, zanonimizowany model. Nie utożsamiać laboratorium z produkcją ani nie wnioskować o przyczynie na podstawie nazwy zapytania. Dokumentacja produkcyjna pozostaje poza publicznym repozytorium.
 
-Reconstruct the reported application connectivity incident as a testable, anonymized model. Do not equate the lab with production or infer root cause from a query name. Production records remain outside this public repository.
+## 2. Rejestr dowodów
+O = zgłoszona obserwacja; X = wykluczenie w zakresie przeanalizowanych źródeł; U = niewiadoma; H = hipoteza. Obserwacje pochodzą z wcześniejszej analizy i nie zostały ponownie zweryfikowane na podstawie surowych logów.
 
-## 2. Evidence register
-
-Classification: O = reported observation; X = reported exclusion (limited to reviewed sources); U = unknown; H = hypothesis. All production observations below are transcribed from the prior analysis, not independently revalidated against raw logs in this phase.
-
-| ID | Class | Finding | Source type | Limitation |
+| ID | Klasa | Ustalenie | Źródło | Ograniczenie |
 |---|---|---|---|---|
-| E01 | O | Application reported database connection failures during an approximately 15-minute window | Application incident report | Exact exception stage, error number and client timestamps unavailable |
-| E02 | X | SQL Engine restart was excluded in prior analysis | Server diagnostics | Preserve uptime and error log evidence privately |
-| E03 | X | FCI failover was excluded in prior analysis | Cluster diagnostics | Does not exclude transient network or resource faults |
-| E04 | O | Established TCP connections and a listener were observed | TCP state snapshot | Snapshot does not establish connectivity for affected clients throughout the incident |
-| E05 | O | SQL user connection samples remained substantial | Monitoring snapshots | Aggregation hides short-lived changes; sessions are not equivalent to sockets |
-| E06 | O | Blocked tasks were observed | SQL monitoring | Blocker chain and affected resources not established |
-| E07 | O | Scheduler-state table query identified | Query text/hash investigation | Attribution to Quartz.NET, timing and causal role unconfirmed |
-| E08 | O | Selected TCP/IP and firewall events were not found | Windows event log review | Absence of events is not absence of network faults; audit coverage unknown |
-| E09 | O | Cumulative batch counter was available | SQL monitoring | Not instantaneous requests/sec; calculate deltas with elapsed time and reset checks |
-| E10 | U | THREADPOOL evidence unavailable | Monitoring gap | Neither confirmed nor excluded |
+| E01 | O | Błędy połączeń aplikacji w około 15-minutowym oknie | Zgłoszenie incydentu | Brak dokładnego etapu błędu, numeru wyjątku i czasu klienta |
+| E02 | X | Wykluczono restart SQL Engine we wcześniejszej analizie | Diagnostyka serwera | Zachować prywatnie dowody uptime i error log |
+| E03 | X | Wykluczono failover FCI we wcześniejszej analizie | Diagnostyka klastra | Nie wyklucza chwilowej awarii sieci lub zasobów |
+| E04 | O | Zaobserwowano połączenia TCP Established i nasłuch | Migawka TCP | Nie dowodzi dostępności dla dotkniętych klientów w całym oknie |
+| E05 | O | Próbki SQL User Connections pozostawały liczne | Monitoring | Agregacja ukrywa krótkie zmiany; sesje nie są tożsame z socketami |
+| E06 | O | Zaobserwowano zablokowane zadania | Monitoring SQL | Nie ustalono łańcucha blokowania ani zasobów |
+| E07 | O | Zidentyfikowano zapytanie do tabeli stanu schedulera | Analiza tekstu i hash zapytania | Niepotwierdzona implementacja Quartz.NET, czas i rola przyczynowa |
+| E08 | O | Nie znaleziono wybranych zdarzeń TCP/IP i zapory | Dziennik Windows | Brak zdarzeń nie wyklucza awarii; nieznany zakres audytu |
+| E09 | O | Dostępny kumulacyjny licznik batch | Monitoring SQL | Nie jest chwilową wartością requests/sec; obliczać delty z kontrolą resetów |
+| E10 | U | Brak dowodów THREADPOOL | Luka monitoringu | Ani potwierdzony, ani wykluczony |
 
-## 3. Relative timeline
+## 3. Względna oś czasu
+T0 = zgłoszony początek; T+15 min = zgłoszony koniec. Znaczniki przybliżone, nie stanowią rekonstrukcji pakietowej.
 
-T0 = reported beginning of incident; T+15 min = reported end. These are relative, approximate markers, not reconstructed packet-level timestamps.
-
-| Interval | Known | Unknown |
+| Okno | Wiadomo | Nie wiadomo |
 |---|---|---|
-| Before T0 | Monitoring baseline samples available | Exact workload, scheduler cadence and client connection health |
-| T0 through T+15 min | Application connectivity errors reported | First failure, ordering of blocking and retries, affected client scope |
-| After T+15 min | Reported incident window ended | Exact recovery trigger, backlog and recovery latency |
+| Przed T0 | Dostępne próbki referencyjne | Dokładne obciążenie, rytm schedulera, zdrowie połączeń klientów |
+| T0–T+15 min | Zgłoszone błędy komunikacji | Pierwszy błąd, kolejność blokad i retry, zakres dotkniętych klientów |
+| Po T+15 min | Zgłoszony koniec incydentu | Mechanizm odzyskania, backlog, czas powrotu |
 
-Do not place snapshots within this timeline until original timestamps and timezone are verified. Preserve original timestamp and UTC conversion, clock offsets and sampling intervals privately.
+Nie przypisywać migawek do osi czasu bez weryfikacji oryginalnych znaczników i strefy czasowej. Prywatnie zachować oryginalny czas, konwersję UTC, przesunięcia zegarów oraz interwały próbkowania.
 
-## 4. Competing causal models
+## 4. Konkurencyjne modele przyczynowe
 
-| ID | Candidate mechanism | Distinguishing evidence | Alternative explanation |
+| ID | Mechanizm | Dowody rozróżniające | Alternatywa |
 |---|---|---|---|
-| M01 | Client-to-SQL network interruption | Failed proxied probes while direct independent probes succeed; transport errors | Authentication or client resource pressure |
-| M02 | SQL blocking | Requests reach SQL, lock waits and blocker chain precede scheduler failure | Network failure leaves open transactions |
-| M03 | Client pool exhaustion | Pool acquisition timeout, active leases, pending opens; direct probe remains healthy | Pool pressure secondary to slow SQL |
-| M04 | SQL worker exhaustion | THREADPOOL waits, worker occupancy and independent SQL probe degradation | CPU, IO or other resource bottleneck |
-| M05 | Scheduler coordination failure | Delayed check-ins, lock waits, misfires or recovery correlated with fault | Scheduler affected by shared dependency |
-| M06 | Authentication/pre-login failure | Stage-specific provider exceptions and handshake diagnostics | Network timeout during handshake |
+| M01 | Przerwanie ścieżki klient–SQL | Błędy sond przez proxy przy zdrowej sondzie bezpośredniej; błędy transportu | Uwierzytelnianie lub zasoby klienta |
+| M02 | Blokowanie SQL | Żądania docierają do SQL, lock waits i łańcuch blokowania poprzedzają awarię schedulera | Awaria sieci pozostawia otwarte transakcje |
+| M03 | Wyczerpanie puli klienta | Timeout pozyskania połączenia, zajęte połączenia, oczekujące otwarcia; zdrowa sonda bezpośrednia | Presja puli wtórna do wolnego SQL |
+| M04 | Wyczerpanie workerów SQL | THREADPOOL, zajętość workerów, degradacja niezależnej sondy | CPU, IO lub inne zasoby |
+| M05 | Awaria koordynacji schedulera | Opóźnione check-in, lock waits, misfires lub recovery skorelowane z awarią | Scheduler dotknięty awarią wspólnej zależności |
+| M06 | Awaria uwierzytelniania/pre-login | Wyjątki providera i diagnostyka handshake ze wskazaniem etapu | Timeout sieciowy podczas handshake |
 
-Multiple mechanisms may coexist. A successful direct probe only demonstrates health of that path and operation at its timestamp.
+Mechanizmy mogą współwystępować. Zdrowa sonda dowodzi wyłącznie poprawności jej ścieżki i operacji w danym momencie.
 
-## 5. Hypothesis traceability
-
-| Hypothesis | Scenarios | Support criterion | Counterevidence |
+## 5. Śledzenie hipotez
+| Hipoteza | Scenariusze | Kryterium wsparcia | Przeciwdowód |
 |---|---|---|---|
-| H01 | T07–T10, T14 | Client path fails repeatedly while independent SQL probe succeeds and uptime unchanged | Both paths fail, or restart detected |
-| H02 | T08–T11 | Network fault precedes rising leased connections and pool wait/failure versus baseline | Pool stable or exhaustion precedes fault |
-| H03 | T03–T06 | Verified lock chain on target resource precedes delayed scheduler operations while independent SQL probe succeeds | No lock chain or no scheduler impact |
-| H04 | T09–T10, T16–T17 | Measured retry rate and workload exceed matched no-fault baseline after restoration | No meaningful increase or increase explained by workload change |
-| H05 | T01–T05, T16 | Scheduler-state query observed normally and/or affected after independently injected fault | Evidence shows query itself initiates blocking or resource pressure |
+| H01 | T07–T10, T14 | Ścieżka klienta zawodzi, sonda niezależna działa, uptime bez zmian | Obie ścieżki zawodzą lub restart |
+| H02 | T08–T11 | Awaria poprzedza wzrost zajętości i oczekiwania/błędy puli względem kontroli | Stabilna pula lub wcześniejsze wyczerpanie |
+| H03 | T03–T06 | Potwierdzony łańcuch blokad poprzedza opóźnienie schedulera, sonda niezależna działa | Brak łańcucha lub wpływu na scheduler |
+| H04 | T09–T10, T16–T17 | Retry i obciążenie po odzyskaniu przekraczają dopasowaną kontrolę | Brak wzrostu lub wyjaśnienie zmianą obciążenia |
+| H05 | T01–T05, T16 | Zapytanie stanu występuje normalnie i/lub reaguje na niezależnie wymuszoną awarię | Dowód inicjowania blokad lub presji przez samo zapytanie |
 
-These criteria support or weaken lab hypotheses; they do not prove the production root cause. Numeric thresholds, repetition counts and timeouts must be fixed before fault runs in subsequent phases.
+Kryteria wspierają lub osłabiają hipotezy laboratoryjne, nie dowodzą przyczyny produkcyjnej. Progi, powtórzenia i timeouty ustalamy przed eksperymentami.
 
-## 6. Identify actual scheduler technology
+## 6. Identyfikacja rzeczywistej technologii
+Pozyskać za zgodą: runtime Java/.NET, pakiet i wersję lub manifest wdrożenia, konfigurację schedulera, provider, wersję schematu, prefiks tabel, nazwy schedulerów i instancji, clustering, interwał check-in, retry, misfire, ustawienia connection string bez sekretów, obciążenie i współbieżność. Porównać przechwycony SQL wraz z predykatami i typami parametrów z kodem źródłowym właściwego wydania. Sama nazwa tabeli lub tekst SELECT nie identyfikuje implementacji.
 
-Obtain authorized application inventory: runtime (Java/.NET), package/version or deployment manifest, scheduler configuration, data provider, schema version, table prefix, scheduler/instance names, clustering, check-in interval, retry and misfire settings, connection string settings without credentials, workload and concurrency. Compare captured SQL including predicates and parameter types to source code at the matching release/tag. A table prefix or SELECT text alone does not establish implementation.
-
-## 7. Evidence acquisition plan
-
-| Layer | Collect | Resolution / qualification |
+## 7. Plan pozyskiwania dowodów
+| Warstwa | Dane | Zastrzeżenia |
 |---|---|---|
-| Application | Full exception chain, provider error number, stage, attempt ID, UTC time | Distinguish DNS, TCP, pre-login, login, pool acquisition and command execution when instrumentation permits |
-| SQL | Uptime, error log, XE, sessions, requests, waits, blocking, worker usage | Capture short-interval deltas; record XE loss and collection permissions |
-| Network | Independent probes from affected client and alternate path, TCP counters, authorized traces | Separate endpoint, intermediary and proxy behavior |
-| Cluster | Resource owner changes, cluster events | Control evidence; single SQL container cannot reproduce WSFC behavior |
-| Quartz | Instance identity, actual SQL, check-ins, misfires, job recovery | Version-specific behavior; compare against source |
-| Clock | UTC timestamp, monotonic duration, offset | Correlate with uncertainty bounds |
+| Aplikacja | Pełny łańcuch wyjątków, numer błędu providera, etap, ID próby, UTC | Rozróżniać DNS, TCP, pre-login, login, pulę i wykonanie według dostępnej instrumentacji |
+| SQL | Uptime, error log, XE, sesje, żądania, waits, blokady, workery | Krótkie delty, utrata XE, uprawnienia kolektora |
+| Sieć | Sondy z dotkniętego klienta i ścieżki alternatywnej, liczniki TCP, autoryzowane ślady | Oddzielać endpoint, pośrednika i proxy |
+| Klaster | Zmiany właścicieli zasobów, zdarzenia | Jeden kontener SQL nie odtwarza WSFC |
+| Quartz | ID instancji, SQL, check-in, misfires, recovery | Zachowanie zależne od wersji |
+| Zegar | UTC, czas monotoniczny, offset | Korelacja z granicami niepewności |
 
-## 8. Lab evidence contract
+## 8. Kontrakt dowodów laboratoryjnych
+Każdy run zapisuje RunId, ScenarioId, początek/koniec UTC, czasy monotoniczne, topologię, commit, digest obrazów, wersje pakietów, zredagowane ustawienia, seed, baseline, wymuszenie, odzyskanie, cleanup, odnośniki do dowodów i ocenę PASS/FAIL/INCONCLUSIVE. Jawnie rejestrować awarie kolektora. Manifest zawiera ścieżki względne i sumy SHA-256. Nie publikować poświadczeń, identyfikatorów produkcyjnych, surowych logów ani zawartości pakietów.
 
-Every run records RunId, ScenarioId, UTC start/end, monotonic durations, topology, git commit, image digests, package versions, settings (redacted), seed, baseline, injection, restoration, cleanup, raw evidence references and result classification (PASS/FAIL/INCONCLUSIVE). Log collector failures explicitly. An evidence manifest contains relative artifact paths and SHA-256 checksums. Do not commit credentials, production identifiers, raw production logs or packet payloads.
+## 9. Zabezpieczenia
+Wyłącznie syntetyczne zadania i izolowany Docker. Bez produkcyjnych endpointów i poświadczeń. Diagnostyka bezpośrednia omija wymuszenie, osobna sonda przechodzi przez ścieżkę awarii. Ograniczony czas próby, cleanup, weryfikacja odzyskania, jawna lista dozwolonych kontenerów i baz. Bez twierdzenia o równoważności z FCI. Toxiproxy modeluje zakłócenia strumienia, nie dowodzi fizycznej awarii sieci.
 
-## 9. Experimental safeguards
+## 10. Akceptacja i przekazanie
+- [x] Projekt zanonimizowanego rejestru i względnej osi czasu.
+- [x] Modele przyczynowe i mapowanie hipotez.
+- [x] Luki i wymagania pozyskiwania danych.
+- [x] Granice prywatności publicznego repozytorium.
+- [ ] Prywatna weryfikacja oryginalnych dowodów.
+- [ ] Potwierdzenie klasyfikacji i akceptacja nierozstrzygniętych luk.
+- [ ] Akceptacja zamknięcia Phase 00.1.
 
-Use only synthetic jobs and an isolated Docker lab. No production endpoints or credentials. Direct diagnostics bypass fault injection; a separate client-like probe follows the faulted path. Add bounded run duration, cleanup and restoration verification. Use explicit container and database allowlists. No FCI equivalence claim. A Toxiproxy fault is a stream-level model rather than proof of a physical network fault.
-
-## 10. Acceptance and handoff
-
-- [x] Anonymized evidence register and relative timeline drafted.
-- [x] Alternative causal models and hypothesis-to-test mapping drafted.
-- [x] Evidence gaps and acquisition requirements documented.
-- [x] Public repository privacy boundaries recorded.
-- [ ] Review against original incident records privately.
-- [ ] Confirm classification and approve unresolved gaps.
-- [ ] Approve Phase 00.1 closure.
-
-Next: Phase 00.2 — Experiment Design & Measurement Contract (controls, numeric thresholds, repetitions, fault/recovery criteria). No implementation or production diagnosis approved by this draft.
+Następnie: Phase 00.2 — Projekt eksperymentów i kontrakt pomiarowy. Ten dokument nie zatwierdza implementacji ani diagnozy produkcyjnej.
