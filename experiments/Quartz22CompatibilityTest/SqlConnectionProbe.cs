@@ -5,7 +5,7 @@ using Quartz.Impl.AdoJobStore.Common;
 
 internal static class SqlConnectionProbe
 {
-    internal static int Run()
+    internal static int Run(bool executeCommand = false)
     {
         var password = Environment.GetEnvironmentVariable("QUARTZ22_PROBE_PASSWORD");
         if (string.IsNullOrEmpty(password))
@@ -46,6 +46,34 @@ internal static class SqlConnectionProbe
                 connection.Database != "QuartzCompatibilityLab")
                 throw new InvalidOperationException("Unexpected connection state or database");
             Console.WriteLine($"PASS: Open; elapsedMs={clock.Elapsed.TotalMilliseconds:F2}; database={connection.Database}");
+            if (executeCommand)
+            {
+                stage = "ExecuteScalar";
+                using var command = provider.CreateCommand();
+                command.Connection = connection;
+                command.CommandTimeout = 30;
+                command.CommandText = "SELECT CAST(1 AS int)";
+                clock.Restart();
+                var result = command.ExecuteScalar();
+                clock.Stop();
+                if (result is not int one || one != 1)
+                    throw new InvalidOperationException("Unexpected SELECT 1 result");
+                Console.WriteLine($"PASS: SELECT 1; result={one}; elapsedMs={clock.Elapsed.TotalMilliseconds:F2}");
+
+                stage = "Parameterized ExecuteScalar";
+                command.CommandText = "SELECT @TestValue";
+                var parameter = provider.CreateParameter();
+                parameter.ParameterName = "@TestValue";
+                parameter.DbType = DbType.Int32;
+                parameter.Value = 42;
+                command.Parameters.Add(parameter);
+                clock.Restart();
+                var parameterResult = command.ExecuteScalar();
+                clock.Stop();
+                if (parameterResult is not int value || value != 42)
+                    throw new InvalidOperationException("Unexpected parameter result");
+                Console.WriteLine($"PASS: SELECT @TestValue; result={value}; elapsedMs={clock.Elapsed.TotalMilliseconds:F2}");
+            }
             stage = "Close";
             connection.Close();
             if (connection.State != ConnectionState.Closed)

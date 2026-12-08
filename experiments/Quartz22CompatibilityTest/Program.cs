@@ -7,9 +7,11 @@ if (args.Length == 1 && mode == "provider-probe")
     return ProviderProbe.Run();
 if (args.Length == 1 && mode == "sql-connection-probe")
     return SqlConnectionProbe.Run();
+if (args.Length == 1 && mode == "sql-command-probe")
+    return SqlConnectionProbe.Run(executeCommand: true);
 if (args.Length > 1 || (mode != "default" && mode != "start-stop" && mode != "ram-job"))
 {
-    Console.Error.WriteLine("Usage: default | start-stop | ram-job | provider-probe | sql-connection-probe");
+    Console.Error.WriteLine("Usage: default | start-stop | ram-job | provider-probe | sql-connection-probe | sql-command-probe");
     return 64;
 }
 

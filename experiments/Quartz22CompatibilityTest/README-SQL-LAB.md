@@ -48,3 +48,6 @@ try {
 }
 ```
 Przed testem zweryfikuj etykietę kontenera sqlmaniak.lab=quartz22-compat, stan running i mapowanie portu. Nie przekazuj sekretu w logach. Test bez schedulera i SQL commands.
+
+## C08.2.5
+Po sprawdzeniu tożsamości kontenera uruchom analogicznie do poprzedniego testu, z hasłem w QUARTZ22_PROBE_PASSWORD, `dotnet run --no-build -- sql-command-probe` po udanym build. Oczekiwane SELECT 1 = 1, SELECT @TestValue = 42, Close, exit 0. Bez zapisu do bazy. Usuń zmienną hasła po teście.

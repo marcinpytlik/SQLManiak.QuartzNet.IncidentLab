@@ -18,3 +18,5 @@ Kod reproduktora: [Quartz22CompatibilityTest](../../experiments/Quartz22Compatib
 9. [Preflight SQL lab](09-SQL-LAB-PREFLIGHT.md)
 
 10. [Inicjalizacja SQL lab i test Open](10-SQL-LAB-INITIALIZATION.md)
+
+11. [Wynik połączenia SQL](11-SQL-CONNECTION-RESULTS.md)
