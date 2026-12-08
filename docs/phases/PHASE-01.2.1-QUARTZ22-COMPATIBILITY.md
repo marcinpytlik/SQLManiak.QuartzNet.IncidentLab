@@ -71,3 +71,6 @@ C08.1 powtórzony na 237e320 PASS (offline). [Preflight](../compatibility/09-SQL
 
 ## C08.3b–d
 [Walidacja schematu](../compatibility/14-SCHEMA-VALIDATION-AND-PERMISSIONS.md): PASS dla przekazanych kontroli nazw i metadanych. Skrypty uprawnień 07–08 przygotowane; oczekują lokalnego testu. VS Code + PowerShell + Docker/sqlcmd.
+
+## C08.3d–C08.4
+44/44 DML, 6/6 kontroli szerokich praw PASS. [AdoJobStore init](../compatibility/15-ADOJOBSTORE-INITIALIZATION.md) przygotowane, oczekuje lokalnego testu.

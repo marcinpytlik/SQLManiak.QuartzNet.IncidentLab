@@ -60,3 +60,6 @@ Po ręcznej kontroli kontenera i połączenia SSMS jako sa do 127.0.0.1,15440, w
 
 ## C08.3d — VS Code / PowerShell / sqlcmd
 Preferowany tryb pracy właściciela: VS Code, PowerShell 7, Docker i sqlcmd wewnątrz kontenera (bez SSMS). Po kontroli etykiety, obrazu, stanu i mapowania portu skopiuj pliki 07 i 08 z sql/ do /tmp kontenera przez docker cp; wykonuj kolejno przez docker exec -it quartz22-compat-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -d QuartzCompatibilityLab -i /tmp/<nazwa>.sql. Hasło wpisuj na monit, nie w argumentach. W razie błędu zatrzymaj procedurę. Oczekuj exit 0 i 44/44 efektywnych uprawnień, sześć wartości 0 w kontroli szerokich praw. Nie uruchamiaj ponownie instalatora 05 na istniejących tabelach. Analogicznie można wykonywać skrypty 05–06 na świeżym labie; SQLCMD obsługuje GO i :ON ERROR EXIT.
+
+## C08.4
+Po potwierdzeniu braku innych schedulerów w tym labie: `pwsh -NoProfile -File ./Invoke-AdoInitProbe.ps1`. Watchdog 60 s, hasło maskowane. Nie uruchamiać ponownie przed oceną wyniku i stanu tabel. Szczegóły w dokumencie 15.
