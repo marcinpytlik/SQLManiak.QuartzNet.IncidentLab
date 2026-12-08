@@ -1,8 +1,20 @@
 # SQLManiak.QuartzNet.IncidentLab
 
-## Phase 00 — Project Charter, Incident Reconstruction & Research Hypotheses
+## Stan projektu
 
-Status: PLANNED — 2026-12-08. Dokumentacja projektu; implementacja i pomiary jeszcze nie zostały wykonane.
+Phase 00 — zamknięta dokumentacyjnie (PR #1). Phase 01.1 — fundament repozytorium, oczekuje walidacji lokalnej. Implementacja i pomiary jeszcze nie zostały wykonane.
+
+## Jak czytać dokumentację
+
+1. [Phase 00.1 — Rekonstrukcja incydentu](docs/phases/PHASE-00.1-INCIDENT-RECONSTRUCTION.md).
+2. [Phase 00.2 — Projekt eksperymentów](docs/phases/PHASE-00.2-EXPERIMENT-DESIGN.md).
+3. [Phase 00.3 — Zamknięcie i macierz wymagań](docs/phases/PHASE-00.3-PROJECT-CHARTER-CLOSURE.md).
+4. [Phase 01.1 — Fundament repozytorium](docs/phases/PHASE-01.1-REPOSITORY-FOUNDATION.md).
+5. [Zasady współpracy](CONTRIBUTING.md), [bezpieczeństwo](SECURITY.md), [historia zmian](CHANGELOG.md).
+
+## Uruchomienie na obecnym etapie
+
+Wymagania walidacji szkieletu: Git i PowerShell 7.x. Z katalogu repozytorium uruchom `pwsh -NoProfile -File ./scripts/validation/Test-RepositoryFoundation.ps1`. Nie ma jeszcze uruchamialnych projektów .NET ani Compose. Docelowe wymagania: .NET 10 SDK, Docker Desktop z Compose, SQL Server 2022 Developer w kontenerze oraz PowerShell 7.6. Konkretne wersje i instrukcje uruchomienia pojawią się w Phase 01.3 i 02.
 
 ## Cel
 Odtworzyć w izolowanym laboratorium zachowanie Quartz.NET z trwałym magazynem SQL Server podczas blokad, awarii komunikacji, presji zasobów i odzyskiwania sprawności. Rozróżnić przyczynę incydentu od skutków. Pytanie badawcze: czy aplikacja może utracić dostęp do bazy mimo działającej instancji SQL Server, bez restartu lub failover?
@@ -55,7 +67,7 @@ Porównamy rzeczywiste SQL przechwycone przez XE z kodem źródłowym przypięte
 | T08 | Zwiększone opóźnienie |
 | T09 | TCP Connection Reset |
 | T10 | Utrata komunikacji |
-| T11 | Connection Pool Exhaustion |
+| T11 | Wyczerpanie puli połączeń |
 | T12 | Restart aplikacji |
 | T13 | Awaria jednego schedulera |
 | T14 | Restart SQL Server — kontrola |
@@ -75,24 +87,24 @@ Toxiproxy emuluje wybrane zakłócenia strumienia TCP, a nie wszystkie zachowani
 ## Roadmap
 | Phase | Zakres |
 |---|---|
-| 00 | Project Charter & Incident Hypotheses |
-| 01 | Repository Foundation & Architecture |
-| 02 | Docker Lab Infrastructure |
-| 03 | Quartz.NET Single Scheduler |
-| 04 | AdoJobStore Deep Dive |
-| 05 | Quartz.NET Clustering |
-| 06 | SQL Server Diagnostics |
-| 07 | Baseline Performance |
-| 08 | SQL Blocking & Locking |
-| 09 | Network Fault Injection |
+| 00 | Karta projektu i hipotezy incydentu |
+| 01 | Fundament repozytorium i architektura |
+| 02 | Infrastruktura Docker |
+| 03 | Pojedynczy scheduler Quartz.NET |
+| 04 | Analiza AdoJobStore |
+| 05 | Klastrowanie Quartz.NET |
+| 06 | Diagnostyka SQL Server |
+| 07 | Pomiary referencyjne |
+| 08 | Blokowanie i blokady SQL |
+| 09 | Wymuszanie awarii komunikacji |
 | 10 | Connection Pool Exhaustion |
-| 11 | Scheduler Failure & Recovery |
-| 12 | High Concurrency & Resource Pressure |
-| 13 | Combined Incident Reproduction |
-| 14 | Root Cause Analysis |
-| 15 | Automated Regression Tests |
-| 16 | Production Troubleshooting Runbook |
-| 17 | Final Report & Project Closure |
+| 11 | Awaria i odzyskanie schedulera |
+| 12 | Współbieżność i presja zasobów |
+| 13 | Odtworzenie incydentu złożonego |
+| 14 | Analiza przyczyn |
+| 15 | Automatyczne testy regresji |
+| 16 | Procedury diagnostyczne DBA |
+| 17 | Raport i zamknięcie projektu |
 
 ## Docelowa struktura (planowana)
 ```text
@@ -107,15 +119,11 @@ src/{IncidentLab.Worker,IncidentLab.LoadGenerator,IncidentLab.Diagnostics,Incide
 sql/{install,quartz,monitoring,extended-events,scenarios}/
 scripts/{infrastructure,scenarios,network,diagnostics}/
 tests/{UnitTests,IntegrationTests,IncidentTests}/
-artifacts/{baselines,evidence,reports}/
+artifacts/{baselines,evidence,reports,runs}/
 ```
 
-## Kryteria akceptacji Phase 00
-- [ ] Zatwierdzone hipotezy i zakres.
-- [ ] Rozdzielone obserwacje, założenia i niewiadome.
-- [ ] Ustalony sposób identyfikacji wersji schedulera produkcyjnego.
-- [ ] Uzgodnione kryteria pomiarów, izolacji i przerwania eksperymentu.
-- [ ] Formalne zamknięcie Phase 00 przed implementacją.
+## Zamknięcie Phase 00
+Karta projektu została scalona do main. Weryfikacja dowodów produkcyjnych oraz wersji schedulera pozostaje otwarta; progi projektowe wymagają walidacji przed pomiarami. Szczegóły w Phase 00.3.
 
 ## Rezultaty
 Powtarzalny POC, dowody pomiarowe, runbook DBA, raport końcowy i materiał edukacyjny: **Inside Quartz.NET — SQL Server Through the Eyes of a DBA**. Pierwszy proponowany artykuł: *SQL Server Is Up. Why Is My Scheduler Down?*
