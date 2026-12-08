@@ -2,7 +2,7 @@
 
 ## 1. Cel
 
-LAB A jest środowiskiem referencyjnym do badania oryginalnego Quartz.NET 2.2.0 na .NET Framework 4.8.1. Nie rekompilujemy ani nie modyfikujemy Quartz.dll. Kompilujemy własny kod eksperymentów przy użyciu współczesnego SDK. LAB B zachowujemy jako eksperyment zgodności z .NET 10, a nie wspierany zamiennik LAB A.
+LAB A przygotowałem jako środowisko referencyjne do badania oryginalnego Quartz.NET 2.2.0 na .NET Framework 4.8.1. Nie rekompiluję ani nie modyfikuję Quartz.dll. Kompiluję własny kod eksperymentów przy użyciu współczesnego SDK. LAB B zachowuję jako eksperyment zgodności z .NET 10, a nie wspierany zamiennik LAB A.
 
 ## 2. Rozdzielenie narzędzi, platformy i środowiska wykonawczego
 
@@ -18,7 +18,7 @@ LAB A jest środowiskiem referencyjnym do badania oryginalnego Quartz.NET 2.2.0 
 | SQL provider | System.Data.SqlClient z System.Data | System.Data.SqlClient NuGet 4.9.1 |
 | ConfigurationManager | System.Configuration z Framework | NuGet 10.0.15 (warunkowo) |
 
-Wersje narzędzi pochodzą z przekazanych lokalnych wyników. SDK 10.0.115 nie jest jeszcze przypięte przez global.json; instalacja kilku SDK nie gwarantuje wyboru konkretnego SDK. Przed kompilacją sprawdzamy faktyczny wybór.
+Wersje narzędzi ustaliłem na podstawie wyników z mojego lokalnego środowiska. SDK 10.0.115 nie jest jeszcze przypięte przez global.json; instalacja kilku SDK nie gwarantuje wyboru konkretnego SDK. Przed kompilacją sprawdzam faktyczny wybór.
 
 ```mermaid
 flowchart TD
@@ -33,9 +33,9 @@ flowchart TD
     H --> I["SQL Server 2022 w Dockerze"]
 ```
 
-Reference assemblies opisują kontrakt API w czasie kompilacji, a implementacje runtime dostarcza zainstalowany Framework. EXE jest zarządzanym plikiem PE zawierającym IL i metadane; nie jest Native AOT. JIT tłumaczy IL na kod maszynowy podczas wykonywania. Pakiety NuGet są gotowymi zależnościami binarnymi, nie kompilujemy ich źródeł.
+Reference assemblies opisują kontrakt API w czasie kompilacji, a implementacje runtime dostarcza zainstalowany Framework. EXE jest zarządzanym plikiem PE zawierającym IL i metadane; nie jest Native AOT. JIT tłumaczy IL na kod maszynowy podczas wykonywania. Pakiety NuGet są gotowymi zależnościami binarnymi, nie kompiluję ich źródeł.
 
-## 3. Rzeczywisty plik projektu LAB A
+## 3. Jak skonfigurowałem projekt LAB A
 
 Źródło: [Quartz22LegacyReference.csproj](../../experiments/Quartz22LegacyReference/Quartz22LegacyReference.csproj), stan 751a77e.
 
@@ -59,13 +59,13 @@ Reference assemblies opisują kontrakt API w czasie kompilacji, a implementacje 
 </Project>
 ```
 
-TargetFramework wybiera kontrakt API net481, LangVersion ogranicza składnię do C# 7.3, PlatformTarget wymaga procesu x64, OutputType tworzy EXE. Nawiasy [2.2.0] wymagają dokładnej wersji pakietu. ManagePackageVersionsCentrally=false izoluje historyczny projekt od przyszłego centralnego zarządzania pakietami. Binding redirects są generowane dla zależności .NET Framework, jeśli potrzebne; nie zastępują nieistniejących API. Jawne using System jest konieczne tam, gdzie używamy typów System bez kwalifikacji (projekt nie włącza ImplicitUsings).
+TargetFramework wybiera kontrakt API net481, LangVersion ogranicza składnię do C# 7.3, PlatformTarget wymaga procesu x64, OutputType tworzy EXE. Nawiasy [2.2.0] wymagają dokładnej wersji pakietu. ManagePackageVersionsCentrally=false izoluje historyczny projekt od przyszłego centralnego zarządzania pakietami. Binding redirects są generowane dla zależności .NET Framework, jeśli potrzebne; nie zastępują nieistniejących API. Jawne using System jest konieczne tam, gdzie używam typów System bez kwalifikacji (projekt nie włącza ImplicitUsings).
 
 ## 4. Wymagania i kontrola środowiska
 
-Windows x64, PowerShell 7, VS Code, .NET SDK 10.0.115 jako wersja obserwowana, .NET Framework 4.8.1 runtime i reference assemblies v4.8.1. Docker/SQL nie są potrzebne do samej kompilacji ani RAMJobStore; wymagane dla testów SQL. Nie instalujemy starego Visual Studio.
+Windows x64, PowerShell 7, VS Code, .NET SDK 10.0.115 jako wersja obserwowana, .NET Framework 4.8.1 runtime i reference assemblies v4.8.1. Docker/SQL nie są potrzebne do samej kompilacji ani RAMJobStore; wymagane dla testów SQL. Nie instaluję starego Visual Studio.
 
-Z katalogu repozytorium:
+Z katalogu repozytorium sprawdzam środowisko:
 
 ```powershell
 dotnet --list-sdks
@@ -76,9 +76,9 @@ Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full' |
 Test-Path (Join-Path ${env:ProgramFiles(x86)} 'Reference Assemblies/Microsoft/Framework/.NETFramework/v4.8.1/mscorlib.dll')
 ```
 
-Właściciel zgłosił Version=4.8.10008, Release=534296, Install=1 oraz udane buildy net481. Nie należy interpretować samego CLR 4.0.30319.42000 jako dokładnej wersji produktu Framework.
+W moim środowisku odczytałem Version=4.8.10008, Release=534296, Install=1 oraz uzyskałem udane buildy net481. Samego CLR 4.0.30319.42000 nie interpretuję jako dokładnej wersji produktu Framework.
 
-## 5. Kompilacja LAB A krok po kroku
+## 5. Jak kompiluję LAB A krok po kroku
 
 ```powershell
 Push-Location ./experiments/Quartz22LegacyReference
@@ -96,9 +96,9 @@ try {
 }
 ```
 
-Oczekiwane właściwości: net481, 7.3, x64, SDK 10.0.115 (jeśli wybrane lokalnie). Wyniki msbuild -getProperty i list package nie zostały jeszcze przekazane; są to instrukcje dodatkowej weryfikacji. Przykładowy wynik wcześniejszego builda: Quartz22LegacyReference net481 win-x64, 1,4 s, bez zgłoszonych ostrzeżeń (ffda94c).
+Oczekiwane właściwości: net481, 7.3, x64, SDK 10.0.115 (jeśli wybrane lokalnie). Nie zarejestrowałem jeszcze wyników msbuild -getProperty i list package; uwzględniam te polecenia jako dodatkową weryfikację. Przykładowy wynik wcześniejszego builda: Quartz22LegacyReference net481 win-x64, 1,4 s, bez zgłoszonych ostrzeżeń (ffda94c).
 
-Typowe artefakty: Quartz22LegacyReference.exe, .exe.config (konfiguracja/binding redirects), .pdb (symbole), Quartz.dll i Common.Logging.dll. Faktyczną listę sprawdza Get-ChildItem. Nie kopiujemy ręcznie reference assemblies do katalogu wynikowego.
+Typowe artefakty: Quartz22LegacyReference.exe, .exe.config (konfiguracja/binding redirects), .pdb (symbole), Quartz.dll i Common.Logging.dll. Faktyczną listę sprawdza Get-ChildItem. Nie kopiuję ręcznie reference assemblies do katalogu wynikowego.
 
 ## 6. Weryfikacja metadanych i uruchomienie
 
@@ -116,11 +116,11 @@ try {
 }
 ```
 
-Odczyt metadanych nie uruchamia assembly. Hash służy przyszłej weryfikacji identyczności binariów, nie jest jeszcze zarejestrowany. Launcher ponownie kompiluje aplikację i uruchamia EXE jako osobny proces Windows z watchdogiem. Nie używamy dotnet Quartz22LegacyReference.exe: aplikacja ma działać na CLR Framework, a nie być uruchamiana jako aplikacja .NET 10.
+Odczyt metadanych nie uruchamia assembly. Hash wykorzystam do przyszłej weryfikacji identyczności binariów; nie zarejestrowałem go jeszcze. Launcher ponownie kompiluje aplikację i uruchamia EXE jako osobny proces Windows z watchdogiem. Nie używam dotnet Quartz22LegacyReference.exe: aplikacja ma działać na CLR Framework, a nie być uruchamiana jako aplikacja .NET 10.
 
-Potwierdzone logi C09.3: CLR 4.0.30319.42000, x64 True, Quartz assembly 2.2.400.0, System.Web 4.0.0.0 i mscorlib 4.0.0.0, RAMJobStore init/start/shutdown PASS, naturalny exit 0. C09.6 potwierdził systemowy SqlClient z System.Data 4.0.0.0 oraz JobStoreTX start/shutdown. C09.7 potwierdził trwałe zadania; C09.8.1 potwierdził check-in trzech procesów (SQL post-shutdown nadal oczekuje walidacji).
+W logach C09.3 potwierdziłem: CLR 4.0.30319.42000, x64 True, Quartz assembly 2.2.400.0, System.Web 4.0.0.0 i mscorlib 4.0.0.0, RAMJobStore init/start/shutdown PASS, naturalny exit 0. W C09.6 potwierdziłem systemowy SqlClient z System.Data 4.0.0.0 oraz JobStoreTX start/shutdown. W C09.7 potwierdziłem trwałe zadania; w C09.8.1 potwierdziłem check-in trzech procesów (SQL post-shutdown nadal oczekuje walidacji).
 
-## 7. Diagnostyka MSBuild
+## 7. Jak mogę przeprowadzić diagnostykę MSBuild
 
 ```powershell
 Push-Location ./experiments/Quartz22LegacyReference
@@ -134,28 +134,28 @@ try {
 }
 ```
 
-Binlog pozwala zbadać wybór SDK, zadanie Csc, referencje, resolve assembly i NuGet. Zapis poza repozytorium; nie publikować bez przeglądu, ponieważ może zawierać ścieżki, zmienne i dane środowiska. Nie generowaliśmy ani nie analizowaliśmy jeszcze binlogu.
+Binlog pozwala zbadać wybór SDK, zadanie Csc, referencje, resolve assembly i NuGet. Log zapisuję poza repozytorium i nie publikuję go bez przeglądu, ponieważ może zawierać ścieżki, zmienne i dane środowiska. Nie generowałem ani nie analizowałem jeszcze binlogu.
 
 ## 8. Dlaczego LAB B nie zastępuje LAB A
 
-[Projekt LAB B](../../experiments/Quartz22CompatibilityTest/Quartz22CompatibilityTest.csproj) targetuje net10.0, włącza ImplicitUsings i Nullable oraz zachowuje ostrzeżenie NU1701. Restore/build działały z fallbackiem historycznej biblioteki, lecz dostępność IL nie gwarantuje zgodności API runtime. Na .NET 10 potwierdziliśmy bariery System.Web.HttpContext (AdoJobStore Start) oraz System.Runtime.Remoting.RemotingException (Shutdown). Dodatkowe pakiety umożliwiły połączenie SQL, ale nie rozwiązały tych barier. W LAB A oryginalny pakiet działa w dotychczas wykonanych testach. Nie oznacza to formalnego wsparcia producenta dla całej kombinacji ani identyczności z niezweryfikowanym środowiskiem produkcyjnym.
+[Projekt LAB B](../../experiments/Quartz22CompatibilityTest/Quartz22CompatibilityTest.csproj) targetuje net10.0, włącza ImplicitUsings i Nullable oraz zachowuje ostrzeżenie NU1701. Restore/build działały z fallbackiem historycznej biblioteki, lecz dostępność IL nie gwarantuje zgodności API runtime. Na .NET 10 potwierdziłem bariery System.Web.HttpContext (AdoJobStore Start) oraz System.Runtime.Remoting.RemotingException (Shutdown). Dodatkowe pakiety umożliwiły połączenie SQL, ale nie rozwiązały tych barier. W LAB A oryginalny pakiet działa w dotychczas wykonanych testach. Nie oznacza to formalnego wsparcia producenta dla całej kombinacji ani identyczności z niezweryfikowanym środowiskiem produkcyjnym.
 
 ## 9. Granice powtarzalności
 
-Nie zmieniamy konfiguracji, kodu ani pakietów w ramach dokumentowania kompilacji. Dokładna wersja SDK nie jest jeszcze wymuszona, nie zatwierdzono lockfile/hash wszystkich zależności i nie wykazano bitowej powtarzalności buildów. Nie uruchamiać ponownie cluster smoke przed kontrolą SQL 12. Kompilacja Debug służy dotychczasowym eksperymentom, nie stanowi rekomendacji wdrożenia produkcyjnego.
+W ramach dokumentowania kompilacji nie zmieniam konfiguracji, kodu ani pakietów. Nie wymusiłem jeszcze dokładnej wersji SDK, nie zatwierdziłem lockfile/hash wszystkich zależności i nie wykazałem bitowej powtarzalności buildów. Nie uruchamiam ponownie cluster smoke przed kontrolą SQL 12. Kompilacja Debug służy dotychczasowym eksperymentom, nie stanowi rekomendacji wdrożenia produkcyjnego.
 
 
-## 10. Dlaczego w ogóle powstał ten projekt — droga od incydentu do net481
+## 10. Dlaczego rozpocząłem ten projekt — moja droga od incydentu do net481
 
-Punktem wyjścia była analiza incydentu aplikacyjnego i zaobserwowany wzorzec SELECT * FROM QRTZ_SCHEDULER_STATE. Otrzymaliśmy informację o Quartz.NET 2.2, lecz bez potwierdzenia dokładnego pakietu, runtime i konfiguracji produkcyjnej. Pierwotnie planowaliśmy aplikację .NET 10. Zamiast założyć, że historyczna biblioteka będzie z nią zgodna, rozbiliśmy problem na małe próby. Poniżej odtwarzamy kolejność decyzji na podstawie zapisanych logów, a nie hipotetycznego przebiegu.
+Punktem wyjścia była moja analiza incydentu aplikacyjnego, podczas której zaobserwowałem wzorzec SELECT * FROM QRTZ_SCHEDULER_STATE. Otrzymałem informację o Quartz.NET 2.2, lecz bez potwierdzenia dokładnego pakietu, runtime i konfiguracji produkcyjnej. Pierwotnie planowałem aplikację .NET 10. Zamiast założyć, że historyczna biblioteka będzie z nią zgodna, rozbiłem problem na małe próby. Poniżej odtwarzam kolejność moich decyzji na podstawie zapisanych logów, a nie hipotetycznego przebiegu.
 
-| Etap | Co sprawdziliśmy | Wynik i następna decyzja |
+| Etap | Co sprawdziłem | Wynik i następna decyzja |
 |---|---|---|
 | C01–04 | Quartz NuGet 2.2.0 w net10.0, runtime 10.0.15 | Restore/build PASS z NU1701; GetScheduler FAIL — brak ConfigurationManager |
 | C05 | ConfigurationManager 10.0.15 | Pierwsza bariera usunięta; FileUtil.ResolveFile FAIL — HttpContext |
 | C05.1–07 | NameValueCollection, RAMJobStore, trzy wątki, pojedynczy job | Start i Execute PASS; Shutdown FAIL — RemotingException |
 | C08.1 | Odczyt historycznych metadanych SqlServer-20, próba offline | Brak System.Data.SqlClient; pakiet 4.9.1 pozwolił utworzyć connection, command i parameter |
-| C08.2 | Open, SELECT 1, parametry, transakcje ReadCommitted | PASS; potwierdziliśmy podstawową komunikację, nie pełny AdoJobStore |
+| C08.2 | Open, SELECT 1, parametry, transakcje ReadCommitted | PASS; potwierdziłem podstawową komunikację, nie pełny AdoJobStore |
 | C08.3 | Historyczny DDL v2.2 i uprawnienia | 11 tabel, 79 kolumn, 10 PK, 4 FK, 18 dodatkowych indeksów; 44 kontrole DML |
 | C08.4 | JobStoreTX, useDBLocks=true, nonclustered | Init PASS, Start i Shutdown FAIL; stos potwierdził barierę LogicalThreadContext |
 | C09.1–3 | Inwentaryzacja Framework i targeting pack, projekt net481 | Wybór dostępnego v4.8.1 zamiast net48; RAMJobStore Start/Shutdown PASS, naturalny exit 0 |
@@ -169,13 +169,13 @@ Dokumenty źródłowe przebiegu: [01](01-RESTORE-AND-BUILD.md), [02](02-CONFIGUR
 
 Pierwszy sukces kompilacji nie był sukcesem wykonania. NU1701 informował o wyborze zasobów pakietu spoza docelowego frameworka. Dodanie ConfigurationManager pozwoliło przejść dalej, lecz nie dostarczyło historycznego System.Web.HttpContext. Konfiguracja programowa ominęła ścieżkę rozwiązywania pliku konfiguracji, ale nie usunęła zależności z innych części biblioteki.
 
-Nie poprzestaliśmy na pierwszym błędzie SQL 18456. SQL error log wskazywał state 8; powtórzenie z jednym hasłem dla sondy i schedulera wykazało poprawne Open oraz niezależną barierę TypeLoadException w AdoJobStore. Źródła wcześniejszego błędnego hasła nie ustaliliśmy. Dzięki rozdzieleniu Open/Execute od Start nie przypisaliśmy błędu runtime serwerowi SQL.
+Nie poprzestałem na pierwszym błędzie SQL 18456. SQL error log wskazywał state 8; powtórzenie z jednym hasłem dla sondy i schedulera wykazało poprawne Open oraz niezależną barierę TypeLoadException w AdoJobStore. Źródła wcześniejszego błędnego hasła nie ustaliłem. Dzięki rozdzieleniu Open/Execute od Start nie przypisałem błędu runtime serwerowi SQL.
 
-Po potwierdzeniu bariery w mechanizmie blokad świadomie odrzuciliśmy wyłączenie DB locks oraz zastępowanie klas przez shimy. Uzyskalibyśmy być może działający reproduktor innego mechanizmu niż ten, który chcemy badać. Zmieniliśmy platformę aplikacji, nie badaną bibliotekę. Projekt net481 powstał w commicie [e3d3c63](https://github.com/marcinpytlik/SQLManiak.QuartzNet.IncidentLab/commit/e3d3c63acd9a38a90e7ade30e7afe4f41840b55f); pierwszy smoke został zapisany w 0801771. To doprowadziło do instrukcji w rozdziałach 1–9 tego dokumentu.
+Po potwierdzeniu bariery w mechanizmie blokad świadomie odrzuciłem wyłączenie DB locks oraz zastępowanie klas przez shimy. Uzyskałbym być może działający reproduktor innego mechanizmu niż ten, który chcę badać. Zmieniłem platformę aplikacji, nie badaną bibliotekę. Projekt net481 powstał w commicie [e3d3c63](https://github.com/marcinpytlik/SQLManiak.QuartzNet.IncidentLab/commit/e3d3c63acd9a38a90e7ade30e7afe4f41840b55f); pierwszy smoke został zapisany w 0801771. To doprowadziło do instrukcji w rozdziałach 1–9 tego dokumentu.
 
-## 11. Co odczytaliśmy z kodu źródłowego Quartz.NET
+## 11. Co odczytałem z kodu źródłowego Quartz.NET
 
-Analizowaliśmy historyczny tag **v2.2** w repozytorium quartznet/quartznet, a nie współczesny kod Quartz. Linki prowadzą do odpowiednich plików. Identyczność źródła i binarium z NuGet nie została dowiedziona przez powtarzalny build/hash; zgodność wybranych metadanych i ścieżek potwierdziliśmy empirycznie.
+Analizowałem historyczny tag **v2.2** w repozytorium quartznet/quartznet, a nie współczesny kod Quartz. Linki prowadzą do odpowiednich plików. Nie dowiodłem identyczności źródła i binarium z NuGet przez powtarzalny build/hash; zgodność wybranych metadanych i ścieżek potwierdziłem empirycznie.
 
 ### 11.1. Konfiguracja i zależności od .NET Framework
 
@@ -198,7 +198,7 @@ flowchart TD
     G --> H["System.Web.HttpContext: TypeLoadException"]
 ```
 
-Błąd wystąpił podczas sprawdzania własności blokady; nie dowodzi wykonania ani zablokowania konkretnego zapytania SQL. Shutdown w logach C06/C08 kończył się TypeLoadException System.Runtime.Remoting.RemotingException w QuartzScheduler.Shutdown(bool). Są to dwie niezależne bariery. Nie utożsamiamy przerwania procesu z graceful shutdown.
+Błąd wystąpił podczas sprawdzania własności blokady; nie dowodzi wykonania ani zablokowania konkretnego zapytania SQL. Shutdown w logach C06/C08 kończył się TypeLoadException System.Runtime.Remoting.RemotingException w QuartzScheduler.Shutdown(bool). Są to dwie niezależne bariery. Nie utożsamiam przerwania procesu z graceful shutdown.
 
 ### 11.2. Historyczny SQL provider i transakcje
 
@@ -206,7 +206,7 @@ Błąd wystąpił podczas sprawdzania własności blokady; nie dowodzi wykonania
 
 [DbProvider.cs](https://github.com/quartznet/quartznet/blob/v2.2/src/Quartz/Impl/AdoJobStore/Common/DbProvider.cs) tworzy obiekty ADO.NET z metadanych i przypisuje connection string. [DBConnectionManager.cs](https://github.com/quartznet/quartznet/blob/v2.2/src/Quartz/Util/DBConnectionManager.cs) przekazuje żądanie utworzenia połączenia do providera. Nie jest to dowód istnienia własnej fizycznej puli Quartz.
 
-[JobStoreSupport.cs](https://github.com/quartznet/quartznet/blob/v2.2/src/Quartz/Impl/AdoJobStore/JobStoreSupport.cs#L352-L389) pobiera połączenie, otwiera je i rozpoczyna transakcję ReadCommitted albo Serializable zależnie od konfiguracji. Obsługa obejmuje commit, rollback i cleanup. Close nie musi oznaczać fizycznego zamknięcia TCP, jeśli ADO.NET pooling jest włączony. W smoke celowo użyliśmy Pooling=false, dlatego nie badaliśmy jeszcze wyczerpania puli.
+[JobStoreSupport.cs](https://github.com/quartznet/quartznet/blob/v2.2/src/Quartz/Impl/AdoJobStore/JobStoreSupport.cs#L352-L389) pobiera połączenie, otwiera je i rozpoczyna transakcję ReadCommitted albo Serializable zależnie od konfiguracji. Obsługa obejmuje commit, rollback i cleanup. Close nie musi oznaczać fizycznego zamknięcia TCP, jeśli ADO.NET pooling jest włączony. W smoke celowo użyłem Pooling=false, dlatego nie badałem jeszcze wyczerpania puli.
 
 ### 11.3. Skąd pochodzi SELECT do QRTZ_SCHEDULER_STATE
 
@@ -216,7 +216,7 @@ Błąd wystąpił podczas sprawdzania własności blokady; nie dowodzi wykonania
 SELECT * FROM QRTZ_SCHEDULER_STATE;
 ```
 
-W naszym labie używamy dbo.QRTZ_, więc oczekujemy kwalifikacji schematu. W historycznym szablonie odczytu wszystkich stanów nie ma warunku SCHED_NAME. Nie przypisujemy jednak zaobserwowanego w incydencie tekstu konkretnemu klientowi bez telemetrii.
+W moim labie używam dbo.QRTZ_, więc oczekuję kwalifikacji schematu. W historycznym szablonie odczytu wszystkich stanów nie ma warunku SCHED_NAME. Nie przypisuję jednak zaobserwowanego w incydencie tekstu konkretnemu klientowi bez telemetrii.
 
 ```mermaid
 flowchart TD
@@ -235,11 +235,11 @@ flowchart TD
 
 Konstruktor JobStoreSupport ustawia ClusterCheckinInterval=7500 ms i DbRetryInterval=15 s. CalcFailedIfAfter (okolice linii 3061) oblicza granicę jako timestamp zdalnego rekordu + maksimum z interwału rekordu i czasu od lokalnego lastCheckin + 7500 ms. Nie jest to prosty timeout równy jednemu check-in. ClusterManager.Manage przechwytuje błędy i zwiększa licznik niepowodzeń; pętla może wydłużyć oczekiwanie zgodnie z DbRetryInterval. Nie dowodzi to burzy retry podczas rzeczywistego incydentu.
 
-JobStoreSupport.Shutdown (586–620) zatrzymuje misfire handler i cluster manager, oczekuje na ich wątki oraz zamyka datasource. ClusterManager.Shutdown ustawia flagę i przerywa oczekiwanie. Nie ma w tych ścieżkach bezpośredniego usunięcia własnego rekordu stanu. Cluster recovery może usunąć wpis innej instancji (okolice linii 3222). Dlatego post-shutdown SQL 12 nie wymaga zera w QRTZ_SCHEDULER_STATE. Nadal oczekujemy na rzeczywisty wynik tej kontroli.
+JobStoreSupport.Shutdown (586–620) zatrzymuje misfire handler i cluster manager, oczekuje na ich wątki oraz zamyka datasource. ClusterManager.Shutdown ustawia flagę i przerywa oczekiwanie. Nie ma w tych ścieżkach bezpośredniego usunięcia własnego rekordu stanu. Cluster recovery może usunąć wpis innej instancji (okolice linii 3222). Dlatego post-shutdown SQL 12 nie wymaga zera w QRTZ_SCHEDULER_STATE. Nadal oczekuję na rzeczywisty wynik tej kontroli.
 
 ### 11.5. Schemat SQL jako część badanego mechanizmu
 
-Odczytaliśmy [oryginalny tables_sqlServer.sql](https://github.com/quartznet/quartznet/blob/v2.2/database/tables/tables_sqlServer.sql), blob 3323ed54ce4af18fd9784742960ea5d955ca1b3f. Zachowaliśmy historyczny DDL, usuwając destrukcyjny początek instalatora i dodając zabezpieczenia labu. Nie zastosowaliśmy schematu współczesnej wersji Quartz.
+Odczytałem [oryginalny tables_sqlServer.sql](https://github.com/quartznet/quartznet/blob/v2.2/database/tables/tables_sqlServer.sql), blob 3323ed54ce4af18fd9784742960ea5d955ca1b3f. Zachowałem historyczny DDL, usuwając destrukcyjny początek instalatora i dodając zabezpieczenia labu. Nie zastosowałem schematu współczesnej wersji Quartz.
 
 | Tabela | Istotne cechy źródła |
 |---|---|
@@ -249,19 +249,19 @@ Odczytaliśmy [oryginalny tables_sqlServer.sql](https://github.com/quartznet/qua
 | QRTZ_JOB_DETAILS | definicja joba i właściwość trwałości |
 | QRTZ_BLOB_TRIGGERS | historyczny brak PK/FK w skrypcie |
 
-W testach zobaczyliśmy samodzielnie utworzony TRIGGER_ACCESS, durable job, jednorazowy SIMPLE trigger i usunięcie triggera po wykonaniu. NEXT_FIRE_TIME zapisany w ticks odpowiadał czasowi UTC wypisanemu przez aplikację. Nie jest to kompletna walidacja całej semantyki schematu.
+W testach zobaczyłem samodzielnie utworzony TRIGGER_ACCESS, durable job, jednorazowy SIMPLE trigger i usunięcie triggera po wykonaniu. NEXT_FIRE_TIME zapisany w ticks odpowiadał czasowi UTC wypisanemu przez aplikację. Nie jest to kompletna walidacja całej semantyki schematu.
 
-## 12. Jak źródło i pomiary uzasadniają architekturę LAB A
+## 12. Jak na podstawie źródła i pomiarów uzasadniłem wybór architektury LAB A
 
 | Ustalenie | Dowód | Decyzja |
 |---|---|---|
-| Kompilacja nie gwarantuje zgodności runtime | NU1701 i TypeLoadException | Zachować LAB B jako eksperyment |
+| Kompilacja nie gwarantuje zgodności runtime | NU1701 i TypeLoadException | Zachowuję LAB B jako eksperyment |
 | System.Web i Remoting są istotne dla badanego kodu | FileUtil, LogicalThreadContext, stos Start/Shutdown | Windows .NET Framework, bez shimów |
-| Historyczny provider działa z systemowym SqlClient | C09.6 Open i SELECT 1, System.Data 4.0.0.0 | Nie zastępować providera nowoczesnym w LAB A |
+| Historyczny provider działa z systemowym SqlClient | C09.6 Open i SELECT 1, System.Data 4.0.0.0 | Nie zastępuję providera nowoczesnym w LAB A |
 | Dostępny targeting pack v4.8.1 | Inwentaryzacja i udane buildy | net481, SDK-style, C# 7.3, x64 |
-| Trwały JobStore działa | C09.7, odczyt w osobnych procesach i SQL | Kontynuować historyczne AdoJobStore |
+| Trwały JobStore działa | C09.7, odczyt w osobnych procesach i SQL | Kontynuuję badania historycznego AdoJobStore |
 | Check-in trzech instancji działa | C09.8.1a, dwa odczyty na node | Trzy procesy, wspólna baza i nazwa, różne ID |
 
-Zaobserwowane interwały: NODE01 7526,3204 ms, NODE02 7518,7682 ms, NODE03 7528,5263 ms; średnia 7524,5383 ms. To zgodne z historycznym defaultem 7500 ms, ale nie jest jeszcze baseline. Sam obserwator czyta tabelę scheduler state, więc nie dowodzi dokładnego tekstu SQL wykonywanego przez Quartz. W XE rozdzielimy Quartz22Cluster-NODE* od Quartz22ClusterObserver, a następnie skorelujemy SQL z check-in, blokadami i niezależnym testem połączenia.
+Zaobserwowane interwały: NODE01 7526,3204 ms, NODE02 7518,7682 ms, NODE03 7528,5263 ms; średnia 7524,5383 ms. To zgodne z historycznym defaultem 7500 ms, ale nie jest jeszcze baseline. Sam obserwator czyta tabelę scheduler state, więc nie dowodzi dokładnego tekstu SQL wykonywanego przez Quartz. W XE rozdzielę Quartz22Cluster-NODE* od Quartz22ClusterObserver, a następnie skoreluję SQL z check-in, blokadami i niezależnym testem połączenia.
 
-**Wniosek:** plik projektu net481 nie jest przypadkowym obejściem błędu kompilacji. Jest wynikiem kolejnych prób, analizy historycznego źródła, potwierdzenia barier runtime i świadomego zachowania mechanizmu, który chcemy badać. Nie znamy dokładnego środowiska produkcji, nie udowodniliśmy przyczyny incydentu, nie przetestowaliśmy jeszcze recovery ani awarii sieci. Dalsze eksperymenty wymagają walidacji SQL 12. 
+**Wniosek:** plik projektu net481 nie jest przypadkowym obejściem błędu kompilacji. Jest wynikiem kolejnych prób, analizy historycznego źródła, potwierdzenia barier runtime i świadomego zachowania mechanizmu, który chcę badać. Nie znam dokładnego środowiska produkcji, nie udowodniłem przyczyny incydentu, nie przetestowałem jeszcze recovery ani awarii sieci. Dalsze eksperymenty wymagają walidacji SQL 12. 
