@@ -86,3 +86,6 @@ C08.1 powtórzony na 237e320 PASS (offline). [Preflight](../compatibility/09-SQL
 
 ## C09.3–4
 [Legacy Smoke](../compatibility/19-LEGACY-SMOKE-RESULTS.md) PASS, naturalny exit 0. C09.4 ram-job przygotowany; oczekuje lokalnej walidacji.
+
+## C09.4–5
+[RAMJobStore PASS](../compatibility/20-LEGACY-RAMJOB-AND-DATABASE.md), naturalny exit 0, count=1. C09.5 skrypty odrębnej bazy i loginu przygotowane.
