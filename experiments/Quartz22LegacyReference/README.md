@@ -38,3 +38,6 @@ Po C09.8.1b PASS i sprawdzeniu braku sesji: `pwsh -NoProfile -File ./Invoke-Lega
 
 ## C09.8.3a
 Po C09.8.2 PASS oraz SQL 13 bez sesji: `pwsh -NoProfile -File ./Invoke-LegacyClusterRecovery.ps1`. Kontrolowana utrata potomnego NODE03 bez zadań. Następnie SQL 13; nie ponawiać przed oceną. Dokument 32.
+
+## C09.8.3b
+Po PASS idle recovery i SQL 13: `pwsh -NoProfile -File ./Invoke-LegacyRunningJobRecovery.ps1` jeden raz, bez równoległych schedulerów. Potem SQL 14 jako administrator. Zachować durable job i state do cleanup. Dokument 34.

@@ -119,3 +119,6 @@ Post-shutdown wszystkie przedstawione kontrole PASS; [clustered jobs](../compati
 
 ## C09.8.2–3a
 [Clustered jobs PASS](../compatibility/31-LEGACY-CLUSTERED-JOBS-RESULTS.md), [idle recovery](../compatibility/32-LEGACY-IDLE-CLUSTER-RECOVERY.md) przygotowany; oczekuje lokalnej walidacji.
+
+## C09.8.3a–b
+[Idle recovery PASS](../compatibility/33-LEGACY-IDLE-RECOVERY-RESULTS.md); [running job recovery](../compatibility/34-LEGACY-RUNNING-JOB-RECOVERY.md) przygotowane, oczekuje lokalnego testu.

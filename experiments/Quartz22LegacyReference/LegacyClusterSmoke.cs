@@ -22,7 +22,7 @@ internal static class LegacyClusterSmoke
         };
     }
 
-    internal static int RunNode(string id, bool jobs = false, bool recovery = false)
+    internal static int RunNode(string id, bool jobs = false, bool recovery = false, bool runningRecovery = false)
     {
         if (id != "NODE01" && id != "NODE02" && id != "NODE03") return 64;
         IScheduler scheduler = null;
@@ -53,7 +53,16 @@ internal static class LegacyClusterSmoke
             scheduler.Start();
             if (!scheduler.IsStarted) throw new InvalidOperationException("Start failed");
             Console.WriteLine(id + " START " + DateTime.UtcNow.ToString("O"));
-            Thread.Sleep(TimeSpan.FromSeconds(recovery ? 75 : jobs ? 60 : 40));
+            if (runningRecovery && id == "NODE03") {
+                var job = JobBuilder.Create<LegacyRecoverableJob>()
+                    .WithIdentity("RecoveryJob", "RecoveryLab").StoreDurably().RequestRecovery(true).Build();
+                var trigger = TriggerBuilder.Create().WithIdentity("RecoveryTrigger", "RecoveryLab")
+                    .ForJob(job.Key).StartNow().Build();
+                if (scheduler.CheckExists(job.Key) || scheduler.CheckExists(trigger.Key))
+                    throw new InvalidOperationException("Recovery identity already exists");
+                scheduler.ScheduleJob(job, trigger);
+            }
+            Thread.Sleep(TimeSpan.FromSeconds(runningRecovery ? 100 : recovery ? 75 : jobs ? 60 : 40));
             code = 0;
         } catch (Exception e) { Report(e); }
         finally {
@@ -202,6 +211,28 @@ internal static class LegacyClusterSmoke
         } catch (Exception e) { Report(e); return 1; }
     }
 
+    internal static int ObserveRunningJob()
+    {
+        try {
+            var until = DateTime.UtcNow.AddSeconds(20);
+            do {
+                using (var cn = new SqlConnection(Builder("Quartz22ClusterRecoveryObserver").ConnectionString)) {
+                    cn.Open();
+                    using (var cmd = cn.CreateCommand()) {
+                        cmd.CommandTimeout = 5;
+                        cmd.CommandText = "SELECT COUNT(*) FROM dbo.QRTZ_FIRED_TRIGGERS WHERE SCHED_NAME=N'Quartz22LegacyCluster' AND INSTANCE_NAME=N'NODE03' AND JOB_NAME=N'RecoveryJob' AND JOB_GROUP=N'RecoveryLab' AND STATE=N'EXECUTING' AND REQUESTS_RECOVERY=1";
+                        if ((int)cmd.ExecuteScalar() == 1) {
+                            Console.WriteLine("PASS: NODE03 executing recoverable job " + DateTime.UtcNow.ToString("O"));
+                            return 0;
+                        }
+                    }
+                }
+                Thread.Sleep(500);
+            } while (DateTime.UtcNow < until);
+            return 1;
+        } catch (Exception e) { Report(e); return 1; }
+    }
+
     private static void Report(Exception e)
     {
         for (; e != null; e = e.InnerException) {
@@ -222,5 +253,19 @@ public class LegacyClusterJob : IJob
         Console.WriteLine("CLUSTER_JOB_BEGIN|" + node + "|" + job + "|" + context.FireInstanceId);
         Thread.Sleep(1500);
         Console.WriteLine("CLUSTER_JOB_END|" + node + "|" + job + "|" + context.FireInstanceId);
+    }
+}
+
+public class LegacyRecoverableJob : IJob
+{
+    public void Execute(IJobExecutionContext context)
+    {
+        string node = context.Scheduler.SchedulerInstanceId;
+        string mode = context.Recovering ? "RECOVERED" : "ORIGINAL";
+        Console.WriteLine("RECOVERY_BEGIN|" + node + "|" + mode + "|" + context.FireInstanceId + "|" + DateTime.UtcNow.ToString("O"));
+        if (context.Recovering)
+            Console.WriteLine("RECOVERY_ORIGINAL_TRIGGER|" + context.RecoveringTriggerKey.Name + "|" + context.RecoveringTriggerKey.Group);
+        Thread.Sleep(context.Recovering ? 1000 : 180000);
+        Console.WriteLine("RECOVERY_END|" + node + "|" + mode + "|" + context.FireInstanceId + "|" + DateTime.UtcNow.ToString("O"));
     }
 }
