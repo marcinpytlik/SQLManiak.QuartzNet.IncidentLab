@@ -1,6 +1,6 @@
 # Phase 00.3 — Zamknięcie karty projektu i macierz śledzenia wymagań
 
-Data: 2026-12-08. Status: GOTOWE DO PRZEGLĄDU / decyzja właściciela oczekuje. Nie wykonano testów ani nie potwierdzono przyczyny produkcyjnej.
+Data: 2026-12-08. Status: GO dla Phase 01 — zamknięcie dokumentacyjne po scaleniu PR. Nie wykonano testów ani nie potwierdzono przyczyny produkcyjnej.
 
 ## 1. Decyzja projektowa
 Budujemy izolowany POC Quartz.NET z SQL Server 2022, którego celem jest rozróżnianie awarii ścieżki klienta, blokowania, presji zasobów, problemów puli połączeń oraz koordynacji schedulera. Nie odtwarzamy infrastruktury produkcyjnej 1:1. Przyjęcie zakresu POC nie oznacza zatwierdzenia rekonstrukcji incydentu ani stwierdzenia, że produkcja używa Quartz.NET.
@@ -72,10 +72,10 @@ Hipotezy pozostają nierozstrzygnięte. M06 (uwierzytelnianie/pre-login) pozosta
 - [x] Projekt kontraktu pomiarowego i macierz T01–T17 przygotowane.
 - [x] Macierz wymagań R01–R19 i rejestr ryzyk G01–G12 przygotowane.
 - [x] Dokumenty Phase 00.1–00.3 w języku polskim.
-- [ ] Właściciel akceptuje zakres i projektowe progi oraz sposób obsługi otwartych luk.
-- [ ] Formalny zapis decyzji GO/NO-GO i scalenie po przeglądzie.
+- [x] Właściciel zatwierdził scalenie Phase 00; progi pozostają projektowe do walidacji przed pomiarami.
+- [x] Formalny zapis decyzji GO; scalenie potwierdza historia PR na GitHub.
 
-Proponowana decyzja: GO dla Phase 01 po akceptacji właściciela; G01/G02 można pozostawić otwarte dla budowy syntetycznego labu, lecz nie wolno oznaczać ich jako rozwiązanych ani zamykać przeglądu dowodów produkcyjnych. G03/G04 muszą zostać zweryfikowane przed właściwymi pomiarami. Nie ma jeszcze zgody na fault injection w działającym środowisku.
+Decyzja: GO dla Phase 01; G01/G02 można pozostawić otwarte dla budowy syntetycznego labu, lecz nie wolno oznaczać ich jako rozwiązanych ani zamykać przeglądu dowodów produkcyjnych. G03/G04 muszą zostać zweryfikowane przed właściwymi pomiarami. Nie ma jeszcze zgody na fault injection w działającym środowisku.
 
 ## 8. Przekazanie do Phase 01
 Phase 01.1: szkielet repozytorium, .gitignore, .editorconfig, konwencje, dokumentacja polska i struktura solution.
@@ -84,4 +84,4 @@ Phase 01.3: przypięcie SDK/pakietów po weryfikacji kompatybilności, projekty 
 Phase 01.4: przegląd, walidacja lokalna i formalne zamknięcie przed Compose w Phase 02.
 
 ## 9. Zapis decyzji właściciela
-Status: OCZEKUJE. Po akceptacji zapisać datę, zakres, zaakceptowane odroczenia i ewentualne zmiany progów. Nie wpisywać potwierdzenia za właściciela. Nie oznaczać żadnego scenariusza jako PASS bez wykonania.
+2026-12-08: właściciel polecił scalić Phase 00 do main. Przyjęto GO dla budowy syntetycznego laboratorium (Phase 01). G01/G02 pozostają otwarte, G03/G04 wymagają walidacji przed pomiarami; nie zmieniono progów ani nie potwierdzono ich empirycznie. Prywatna weryfikacja dowodów nie została wykonana. Żaden scenariusz nie ma statusu PASS. Zamknięcie dotyczy dokumentacji projektowej, nie diagnozy produkcyjnej.
