@@ -5,7 +5,7 @@ using Quartz.Impl.AdoJobStore.Common;
 
 internal static class SqlConnectionProbe
 {
-    internal static int Run(bool executeCommand = false)
+    internal static int Run(bool executeCommand = false, bool executeTransaction = false)
     {
         var password = Environment.GetEnvironmentVariable("QUARTZ22_PROBE_PASSWORD");
         if (string.IsNullOrEmpty(password))
@@ -73,6 +73,11 @@ internal static class SqlConnectionProbe
                 if (parameterResult is not int value || value != 42)
                     throw new InvalidOperationException("Unexpected parameter result");
                 Console.WriteLine($"PASS: SELECT @TestValue; result={value}; elapsedMs={clock.Elapsed.TotalMilliseconds:F2}");
+            }
+            if (executeTransaction)
+            {
+                stage = "Transaction probe";
+                SqlTransactionProbe.Run(provider, connection);
             }
             stage = "Close";
             connection.Close();

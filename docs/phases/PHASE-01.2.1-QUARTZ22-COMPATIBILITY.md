@@ -62,3 +62,6 @@ C08.1 powtórzony na 237e320 PASS (offline). [Preflight](../compatibility/09-SQL
 
 ## C08.2.4–5
 [Open/Close PASS](../compatibility/11-SQL-CONNECTION-RESULTS.md), 83,45 ms, exit 0. C08.2.5 przygotowano, oczekuje lokalnego testu.
+
+## C08.2.5–6
+[Wyniki poleceń SQL](../compatibility/12-SQL-COMMAND-RESULTS.md) PASS, exit 0. C08.2.6 przygotowano, oczekuje lokalnego testu.
