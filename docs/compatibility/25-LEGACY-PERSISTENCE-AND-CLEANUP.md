@@ -1,0 +1,7 @@
+# C09.7.2–3 — Trwałość po wykonaniu i czyszczenie
+
+Wynik właściciela, commit f97b674: build net481 1,5 s, provider/init/load/reschedule/start/execute/shutdown PASS, naturalny exit 0. First fire 2026-12-08T20:28:08.7755659Z, wykonanie 20:28:09.0578667Z, różnica 282,3008 ms (obejmuje start schedulera, pojedyncza obserwacja, nie baseline), thread 4, count=1. SQL: durable job 1, triggers/simple/fired/state/sessions 0, TRIGGER_ACCESS 1. C09.7.2 PASS dla przedstawionych wyników. Git fetch zgłosił konflikt aktualizacji remote-tracking ref, ale fast-forward, HEAD i working tree potwierdzone; przyczyna równoległej aktualizacji nieustalona.
+
+C09.7.3a: osobny proces ado-verify, GetJobDetail i GetTriggersOfJob przed Start, durable i typ klasy, brak triggerów, brak wykonania, Shutdown i naturalny exit. Bez DML na zadaniu, bez uruchamiania schedulera. Po PASS powtórzyć SQL 10 i potwierdzić trwałość.
+
+C09.7.3b: dopiero po PASS powyższego, osobny proces ado-cleanup, ponownie sprawdza tożsamość zadania i brak triggerów, DeleteJob wyłącznie PersistentTestJob/LegacyLab, CheckExists=false, Shutdown, exit 0. SQL 11 sprawdza wszystkie 10 tabel poza LOCKS, nazwy schedulera w LOCKS i brak sesji. Nie usuwamy wierszy LOCKS. Bez automatycznego retry, bez równoległych schedulerów, bez zmian LAB B. Watchdog 60 s. Kod i SQL oczekują lokalnej walidacji. C09.8 clustering po zamknięciu C09.7.3; nie potwierdzono jeszcze zachowania klastrowego ani przyczyny incydentu produkcyjnego.

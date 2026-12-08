@@ -8,6 +8,10 @@ internal static class Program
 {
     private static int Main(string[] args)
     {
+        if (args.Length == 1 && args[0] == "ado-verify")
+            return LegacyAdoInit.Run(verify: true);
+        if (args.Length == 1 && args[0] == "ado-cleanup")
+            return LegacyAdoInit.Run(cleanup: true);
         if (args.Length == 1 && args[0] == "ado-execute")
             return LegacyAdoInit.Run(execute: true);
         if (args.Length == 1 && args[0] == "ado-register")
@@ -16,7 +20,7 @@ internal static class Program
             return LegacyAdoInit.Run();
         if (args.Length != 1 || (args[0] != "start-stop" && args[0] != "ram-job"))
         {
-            Console.Error.WriteLine("Usage: start-stop | ram-job | ado-init | ado-register | ado-execute");
+            Console.Error.WriteLine("Usage: start-stop | ram-job | ado-init | ado-register | ado-execute | ado-verify | ado-cleanup");
             return 64;
         }
 

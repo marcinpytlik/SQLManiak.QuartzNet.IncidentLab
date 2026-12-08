@@ -101,3 +101,6 @@ C08.1 powtórzony na 237e320 PASS (offline). [Preflight](../compatibility/09-SQL
 
 ## C09.7.1–2
 [Persistent execution](../compatibility/24-LEGACY-PERSISTENT-EXECUTION.md): rejestracja PASS, ado-execute przygotowany.
+
+## C09.7.2–3
+[Persistence and cleanup](../compatibility/25-LEGACY-PERSISTENCE-AND-CLEANUP.md): wykonanie PASS, weryfikacja po restarcie i cleanup przygotowane, oczekują lokalnych wyników.

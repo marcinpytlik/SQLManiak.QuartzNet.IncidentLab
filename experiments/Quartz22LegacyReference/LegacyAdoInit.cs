@@ -7,7 +7,7 @@ using Quartz.Impl.AdoJobStore;
 
 internal static class LegacyAdoInit
 {
-    internal static int Run(bool register = false, bool execute = false)
+    internal static int Run(bool register = false, bool execute = false, bool verify = false, bool cleanup = false)
     {
         var password = Environment.GetEnvironmentVariable("QUARTZ22_LEGACY_PASSWORD");
         if (string.IsNullOrEmpty(password))
@@ -32,7 +32,7 @@ internal static class LegacyAdoInit
                 Encrypt = true,
                 TrustServerCertificate = true,
                 PersistSecurityInfo = false,
-                ApplicationName = execute ? "Quartz22LegacyAdoExecute" : register ? "Quartz22LegacyAdoRegister" : "Quartz22LegacyAdoInit"
+                ApplicationName = cleanup ? "Quartz22LegacyAdoCleanup" : verify ? "Quartz22LegacyAdoVerify" : execute ? "Quartz22LegacyAdoExecute" : register ? "Quartz22LegacyAdoRegister" : "Quartz22LegacyAdoInit"
             };
             var properties = new NameValueCollection
             {
@@ -79,7 +79,26 @@ internal static class LegacyAdoInit
             if (scheduler.GetMetaData().JobStoreType != typeof(JobStoreTX))
                 throw new InvalidOperationException("Unexpected JobStore type");
             Console.WriteLine("PASS: JobStoreTX initialized");
-            if (register)
+            if (verify || cleanup)
+            {
+                stage = "Verify retained durable job";
+                var jobKey = new JobKey("PersistentTestJob", "LegacyLab");
+                var job = scheduler.GetJobDetail(jobKey);
+                if (job == null || !job.Durable || job.JobType != typeof(LegacyTestJob)
+                    || scheduler.GetTriggersOfJob(jobKey).Count != 0 || scheduler.IsStarted
+                    || LegacyTestJob.ExecutionCount != 0)
+                    throw new InvalidOperationException("Unexpected retained job state");
+                Console.WriteLine("PASS: Retained durable job loaded in new process");
+                Console.WriteLine("PASS: No triggers; scheduler not started");
+                if (cleanup)
+                {
+                    stage = "Delete dedicated test job";
+                    if (!scheduler.DeleteJob(jobKey) || scheduler.CheckExists(jobKey))
+                        throw new InvalidOperationException("Dedicated job cleanup failed");
+                    Console.WriteLine("PASS: Dedicated test job deleted");
+                }
+            }
+            else if (register)
             {
                 stage = "Persistent registration";
                 if (scheduler.IsStarted)
@@ -159,7 +178,7 @@ internal static class LegacyAdoInit
                     if (!scheduler.GetMetaData().Shutdown)
                         throw new InvalidOperationException("Scheduler not stopped");
                     Console.WriteLine("PASS: Scheduler stopped");
-                    if (register && LegacyTestJob.ExecutionCount != 0)
+                    if ((register || verify || cleanup) && LegacyTestJob.ExecutionCount != 0)
                         throw new InvalidOperationException("Unexpected execution");
                     if (execute && exitCode == 0)
                     {

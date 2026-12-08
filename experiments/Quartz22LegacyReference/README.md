@@ -23,3 +23,6 @@ Po C09.6.1 PASS: `pwsh -NoProfile -File ./Invoke-LegacySmoke.ps1 -Mode ado-regis
 
 ## C09.7.2
 Po C09.7.1 PASS uruchom `pwsh -NoProfile -File ./Invoke-LegacySmoke.ps1 -Mode ado-execute` dokładnie raz, bez równoległych schedulerów. Potem sql/10-validate-persistent-execution.sql jako administrator. Przy błędzie zatrzymaj się, nie ponawiaj ani nie usuwaj danych. Dokument 24.
+
+## C09.7.3
+Po C09.7.2 PASS: `pwsh -NoProfile -File ./Invoke-LegacySmoke.ps1 -Mode ado-verify`, następnie SQL 10. Dopiero po potwierdzeniu wyników: `-Mode ado-cleanup` i SQL 11. Nie uruchamiać równolegle. Tryb cleanup usuwa tylko dedykowany job przez API Quartz. Dokument 25.
