@@ -1,0 +1,48 @@
+# .NET / IDE
+**/bin/
+**/obj/
+.vs/
+.idea/
+*.user
+*.suo
+TestResults/
+**/TestResults/
+*.trx
+*.coverage
+*.coveragexml
+# Lokalne ustawienia i sekrety
+.env
+.env.*
+!.env.example
+**/appsettings.Local.json
+**/appsettings.Secrets.json
+**/secrets/
+*.pfx
+*.p12
+*.pem
+*.key
+# Dane SQL i diagnostyka
+*.bak
+*.mdf
+*.ndf
+*.ldf
+*.xel
+*.trc
+*.pcap
+*.pcapng
+*.log
+*.dmp
+# Artefakty wyłącznie lokalne; zachowaj dokumentację katalogów
+/artifacts/**
+!/artifacts/**/
+!/artifacts/**/README.md
+!/artifacts/**/.gitkeep
+# Lokalne dane kontenerów
+/docker-data/
+/.local/
+compose.override.yaml
+compose.override.yml
+docker-compose.override.yml
+docker-compose.override.yaml
+.DS_Store
+Thumbs.db
