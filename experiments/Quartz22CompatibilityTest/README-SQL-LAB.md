@@ -57,3 +57,6 @@ Po kontroli kontenera, z QUARTZ22_PROBE_PASSWORD i udanym build: `dotnet run --n
 
 ## C08.3 — Schemat historyczny
 Po ręcznej kontroli kontenera i połączenia SSMS jako sa do 127.0.0.1,15440, włącz Query > SQLCMD Mode i wykonaj sql/05-install-quartz22-schema.sql w nowej sesji. Skrypt nie nadpisuje istniejących tabel. W razie błędu zamknij sesję instalacyjną (rollback). Następnie wykonaj sql/06-validate-quartz22-schema.sql. Bez dodatkowych grantów dla probe i bez danych startowych. Zobacz dokument 13.
+
+## C08.3d — VS Code / PowerShell / sqlcmd
+Preferowany tryb pracy właściciela: VS Code, PowerShell 7, Docker i sqlcmd wewnątrz kontenera (bez SSMS). Po kontroli etykiety, obrazu, stanu i mapowania portu skopiuj pliki 07 i 08 z sql/ do /tmp kontenera przez docker cp; wykonuj kolejno przez docker exec -it quartz22-compat-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -d QuartzCompatibilityLab -i /tmp/<nazwa>.sql. Hasło wpisuj na monit, nie w argumentach. W razie błędu zatrzymaj procedurę. Oczekuj exit 0 i 44/44 efektywnych uprawnień, sześć wartości 0 w kontroli szerokich praw. Nie uruchamiaj ponownie instalatora 05 na istniejących tabelach. Analogicznie można wykonywać skrypty 05–06 na świeżym labie; SQLCMD obsługuje GO i :ON ERROR EXIT.

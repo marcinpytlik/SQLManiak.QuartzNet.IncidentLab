@@ -68,3 +68,6 @@ C08.1 powtórzony na 237e320 PASS (offline). [Preflight](../compatibility/09-SQL
 
 ## C08.2.6–C08.3
 [Transakcje PASS i schemat historyczny](../compatibility/13-TRANSACTIONS-AND-HISTORICAL-SCHEMA.md). C08.3 źródło potwierdzone, instalacja oczekuje lokalnej walidacji.
+
+## C08.3b–d
+[Walidacja schematu](../compatibility/14-SCHEMA-VALIDATION-AND-PERMISSIONS.md): PASS dla przekazanych kontroli nazw i metadanych. Skrypty uprawnień 07–08 przygotowane; oczekują lokalnego testu. VS Code + PowerShell + Docker/sqlcmd.

@@ -24,3 +24,5 @@ Kod reproduktora: [Quartz22CompatibilityTest](../../experiments/Quartz22Compatib
 12. [Wyniki poleceń SQL i test transakcji](12-SQL-COMMAND-RESULTS.md)
 
 13. [Transakcje i schemat historyczny](13-TRANSACTIONS-AND-HISTORICAL-SCHEMA.md)
+
+14. [Walidacja schematu i uprawnienia](14-SCHEMA-VALIDATION-AND-PERMISSIONS.md)
