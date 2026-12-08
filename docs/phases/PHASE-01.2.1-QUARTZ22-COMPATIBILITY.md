@@ -122,3 +122,6 @@ Post-shutdown wszystkie przedstawione kontrole PASS; [clustered jobs](../compati
 
 ## C09.8.3a–b
 [Idle recovery PASS](../compatibility/33-LEGACY-IDLE-RECOVERY-RESULTS.md); [running job recovery](../compatibility/34-LEGACY-RUNNING-JOB-RECOVERY.md) przygotowane, oczekuje lokalnego testu.
+
+## C09.8.3b
+[Recovery funkcjonalne i anomalia TriggerKey](../compatibility/35-LEGACY-RECOVERY-TRIGGER-KEY-ANOMALY.md): launcher exit 1, poprawka oczekuje regresji, metadane SQL 14 PENDING. Nie ponawiać przed cleanup.

@@ -81,7 +81,9 @@ try {
     $lines = @(($survivorOutput -join "`n") -split '\r?\n')
     $begin = @($lines | Where-Object { $_ -match '^RECOVERY_BEGIN\|NODE0[12]\|RECOVERED\|' })
     $end = @($lines | Where-Object { $_ -match '^RECOVERY_END\|NODE0[12]\|RECOVERED\|' })
-    $trigger = @($lines | Where-Object { $_ -eq 'RECOVERY_ORIGINAL_TRIGGER|RecoveryTrigger|RecoveryLab' })
+    # Quartz 2.2 v2.2 JobExecutionContextImpl.RecoveringTriggerKey swaps name/group.
+    # Preserve the observed historical behavior, not a normalized key.
+    $trigger = @($lines | Where-Object { $_ -eq 'RECOVERY_ORIGINAL_TRIGGER|RecoveryLab|RecoveryTrigger' })
     $allEvents = @($lines | Where-Object { $_ -match '^RECOVERY_(BEGIN|END)\|' })
     if ($originalBegin.Count -ne 1 -or $originalEnd.Count -ne 0 -or $begin.Count -ne 1 -or $end.Count -ne 1 -or $trigger.Count -ne 1 -or $allEvents.Count -ne 2) { throw 'Recovery execution evidence mismatch' }
     $b = $begin[0] -split '\|'

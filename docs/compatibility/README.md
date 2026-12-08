@@ -64,3 +64,5 @@ Kod reproduktora: [Quartz22CompatibilityTest](../../experiments/Quartz22Compatib
 
 33. [Wyniki idle recovery](33-LEGACY-IDLE-RECOVERY-RESULTS.md)
 34. [Running job recovery](34-LEGACY-RUNNING-JOB-RECOVERY.md)
+
+35. [Recovery i anomalia TriggerKey](35-LEGACY-RECOVERY-TRIGGER-KEY-ANOMALY.md)
