@@ -1,10 +1,11 @@
 :ON ERROR EXIT
-USE [Quartz22LegacyLab];
+-- Impersonacja loginów musi rozpoczynać się w dostępnej dla obu bazie master.
+USE [master];
 GO
 SET NOCOUNT ON;
 IF ISNULL(IS_SRVROLEMEMBER('sysadmin','quartz22_legacy'),1)<>0
     THROW 51000, 'Unexpected sysadmin membership', 1;
-SELECT name,recovery_model_desc,is_read_committed_snapshot_on FROM sys.databases WHERE name=DB_NAME();
+SELECT name,recovery_model_desc,is_read_committed_snapshot_on FROM sys.databases WHERE name=N'Quartz22LegacyLab';
 SELECT name,type_desc,is_disabled FROM sys.server_principals WHERE name='quartz22_legacy';
 DECLARE @a int, @b int, @other int, @login sysname;
 EXECUTE AS LOGIN = 'quartz22_legacy';
