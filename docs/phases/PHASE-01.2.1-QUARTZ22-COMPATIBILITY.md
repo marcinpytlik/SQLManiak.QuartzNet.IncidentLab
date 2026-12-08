@@ -74,3 +74,6 @@ C08.1 powtórzony na 237e320 PASS (offline). [Preflight](../compatibility/09-SQL
 
 ## C08.3d–C08.4
 44/44 DML, 6/6 kontroli szerokich praw PASS. [AdoJobStore init](../compatibility/15-ADOJOBSTORE-INITIALIZATION.md) przygotowane, oczekuje lokalnego testu.
+
+## C08.4 — wynik częściowy
+[Wyniki i hipoteza źródłowa](../compatibility/16-ADOJOBSTORE-RUNTIME-BARRIERS.md): init PASS; Start HttpContext FAIL; Shutdown RemotingException FAIL; exit 3. Diagnostyka stack trace przygotowana. C08.5–8 LAB B zablokowane, plan LAB A net48.

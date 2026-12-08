@@ -102,6 +102,8 @@ internal static class AdoInitProbe
         for (Exception? e = ex; e != null; e = e.InnerException)
         {
             Console.Error.WriteLine($"Exception: {e.GetType().FullName}; HResult=0x{e.HResult:X8}");
+            // Stack trace bez exception.Message i connection string.
+            Console.Error.WriteLine(e.StackTrace);
             if (e is TypeLoadException type)
                 Console.Error.WriteLine($"Type: {type.TypeName}");
             if (e is SqlException sql)
