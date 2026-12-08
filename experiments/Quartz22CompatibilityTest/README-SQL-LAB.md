@@ -54,3 +54,6 @@ Po sprawdzeniu tożsamości kontenera uruchom analogicznie do poprzedniego testu
 
 ## C08.2.6 — Transakcje
 Po kontroli kontenera, z QUARTZ22_PROBE_PASSWORD i udanym build: `dotnet run --no-build -- sql-transaction-probe`. Oczekuj COMMIT, ROLLBACK, weryfikacji stanu tabeli tymczasowej, DROP, Close i exit 0. Nie wymaga trwałych tabel ani dodatkowych grantów. Usuń sekret z sesji po teście.
+
+## C08.3 — Schemat historyczny
+Po ręcznej kontroli kontenera i połączenia SSMS jako sa do 127.0.0.1,15440, włącz Query > SQLCMD Mode i wykonaj sql/05-install-quartz22-schema.sql w nowej sesji. Skrypt nie nadpisuje istniejących tabel. W razie błędu zamknij sesję instalacyjną (rollback). Następnie wykonaj sql/06-validate-quartz22-schema.sql. Bez dodatkowych grantów dla probe i bez danych startowych. Zobacz dokument 13.

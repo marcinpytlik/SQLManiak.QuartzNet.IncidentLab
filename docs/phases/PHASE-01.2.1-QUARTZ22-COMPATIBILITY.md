@@ -65,3 +65,6 @@ C08.1 powtórzony na 237e320 PASS (offline). [Preflight](../compatibility/09-SQL
 
 ## C08.2.5–6
 [Wyniki poleceń SQL](../compatibility/12-SQL-COMMAND-RESULTS.md) PASS, exit 0. C08.2.6 przygotowano, oczekuje lokalnego testu.
+
+## C08.2.6–C08.3
+[Transakcje PASS i schemat historyczny](../compatibility/13-TRANSACTIONS-AND-HISTORICAL-SCHEMA.md). C08.3 źródło potwierdzone, instalacja oczekuje lokalnej walidacji.
