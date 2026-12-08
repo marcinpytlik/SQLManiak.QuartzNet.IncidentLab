@@ -3,9 +3,11 @@ using Quartz;
 using Quartz.Impl;
 
 var mode = args.Length == 0 ? "ram-job" : args[0];
+if (args.Length == 1 && mode == "provider-probe")
+    return ProviderProbe.Run();
 if (args.Length > 1 || (mode != "default" && mode != "start-stop" && mode != "ram-job"))
 {
-    Console.Error.WriteLine("Usage: default | start-stop | ram-job");
+    Console.Error.WriteLine("Usage: default | start-stop | ram-job | provider-probe");
     return 64;
 }
 

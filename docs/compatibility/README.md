@@ -9,3 +9,6 @@ Wyniki zgłoszone przez właściciela 2026-12-08; nie są powtórzeniem przez au
 5. [Wykonanie zadania RAMJobStore](05-RAMJOBSTORE-EXECUTION.md)
 
 Kod reproduktora: [Quartz22CompatibilityTest](../../experiments/Quartz22CompatibilityTest/README.md).
+
+6. [Powtórzenie z repozytorium](06-REPRODUCIBILITY.md)
+7. [Historyczny SQL Provider i check-in](07-SQL-PROVIDER-DEEP-DIVE.md)

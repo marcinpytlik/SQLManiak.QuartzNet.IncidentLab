@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### C08.1 — Historyczny SQL Provider
+- Powtarzalność reproduktora 3/3; analiza tagu v2.2, provider SqlServer-20 i ścieżka check-in.
+- Offline provider-probe, oczekuje lokalnej walidacji; bez połączenia SQL.
+
 ### Phase 01.2.1 — Badanie zgodności Quartz 2.2
 - Zapis lokalnych wyników C01–C07: start i wykonanie jednego zadania RAMJobStore PASS, shutdown FAIL.
 - Reproduktor net10.0 z trzema trybami i zachowanym NU1701.

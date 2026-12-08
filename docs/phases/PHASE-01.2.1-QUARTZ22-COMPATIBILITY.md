@@ -40,10 +40,13 @@ Przed C08.2–C11 wymagany izolowany cel SQL, preflight, bezpieczny cleanup i li
 
 ## Bramka
 - [x] Udokumentowano C01–C07 i ograniczenia.
-- [x] Przygotowano projekt odtwarzający, oczekuje ponownego lokalnego uruchomienia.
+- [x] Przygotowano projekt odtwarzający, powtórzenie 3/3 zgodne z oczekiwaniami na ad4eca7.
 - [ ] C08.1: provider i historyczny schemat zweryfikowane.
 - [ ] Wykonano referencyjny smoke test LAB A.
 - [ ] Rozstrzygnięto zakres dalszych prób LAB B oraz zatwierdzono poprawki ADR.
 - [ ] Zatwierdzono przejście do Phase 01.3.
 
 Nie zmieniono oryginalnych DLL. Nie potwierdzono zgodności produkcyjnej ani przyczyny incydentu. Brak oficjalnego wsparcia nie jest równoważny całkowitemu brakowi możliwości wykonania kodu.
+
+## Aktualizacja C08.1
+[Powtarzalność](../compatibility/06-REPRODUCIBILITY.md) i [analiza historycznego źródła](../compatibility/07-SQL-PROVIDER-DEEP-DIVE.md) zapisane. Provider SqlServer-20 ustalony w tagu v2.2. Schemat oraz działanie providera w binarnym pakiecie pozostają do weryfikacji; dodano offline provider-probe, jeszcze nie uruchomiony.

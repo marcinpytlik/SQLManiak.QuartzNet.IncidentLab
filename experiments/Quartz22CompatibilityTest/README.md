@@ -32,3 +32,7 @@ $LASTEXITCODE
 Następnie odbudować zwykłą konfigurację poleceniem dotnet build (bez właściwości). W razie pozostałych artefaktów użyć świeżej kopii. Wersja SDK nie została jeszcze przypięta; zarejestrować dotnet --info oraz dotnet list package --include-transitive.
 
 Kody: 0 — wykonano wymagane kroki i shutdown, 1 — błąd głównej próby, 2 — tylko błąd shutdown, 3 — błąd próby i shutdown, 64 — zły argument. Wymuszone zakończenie procesu jest wyłącznie zabezpieczeniem eksperymentu, nie dowodem poprawnego lifecycle. Szczegóły: [rejestr](../../docs/compatibility/README.md).
+
+## C08.1 — Offline provider-probe
+
+Po zwykłym restore/build uruchom `dotnet run --no-build -- provider-probe`. Tryb czyta osadzony zasób i próbuje utworzyć zamknięte IDbConnection; nie wywołuje Open, nie wymaga SQL i nie tworzy schedulera. Exit 0 = utworzono zamknięte połączenie, 1 = błąd. Nie dodano jeszcze pakietu SqlClient. Wynik nieznany do lokalnej walidacji.
