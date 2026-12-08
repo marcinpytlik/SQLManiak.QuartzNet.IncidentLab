@@ -68,3 +68,5 @@ Kod reproduktora: [Quartz22CompatibilityTest](../../experiments/Quartz22Compatib
 35. [Recovery i anomalia TriggerKey](35-LEGACY-RECOVERY-TRIGGER-KEY-ANOMALY.md)
 
 36. [Recovery cleanup i retest](36-LEGACY-RECOVERY-CLEANUP-AND-RETEST.md)
+
+37. [Wyniki cleanup i regresji recovery](37-LEGACY-RECOVERY-REGRESSION-RESULTS.md)

@@ -128,3 +128,6 @@ Post-shutdown wszystkie przedstawione kontrole PASS; [clustered jobs](../compati
 
 ## C09.8.3b.1
 Metadane recovery job PASS; [cleanup przed regresją](../compatibility/36-LEGACY-RECOVERY-CLEANUP-AND-RETEST.md) przygotowany. Retest PENDING.
+
+## C09.8.3b.1–2 i C09.8.4
+[Cleanup i regresja PASS](../compatibility/37-LEGACY-RECOVERY-REGRESSION-RESULTS.md); pierwszy exit 1 zachowany, regresja exit 0, SQL metadane PASS. Final cleanup przez istniejący launcher i SQL 15 PENDING; zachowujemy state/locks. Phase 01.2.1 nadal IN PROGRESS.

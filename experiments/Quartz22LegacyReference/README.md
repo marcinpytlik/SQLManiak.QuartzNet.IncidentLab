@@ -44,3 +44,6 @@ Po PASS idle recovery i SQL 13: `pwsh -NoProfile -File ./Invoke-LegacyRunningJob
 
 ## C09.8.3b.1
 Po potwierdzeniu metadanych SQL 14 i braku sesji: `pwsh -NoProfile -File ./Invoke-LegacyRecoveryJobCleanup.ps1`. Następnie SQL 15 jako administrator. Dopiero po PASS ponowić running recovery i SQL 14. Dokument 36.
+
+## C09.8.4
+Regresja PASS, exit 0. Po potwierdzeniu braku sesji ponownie uruchomić `pwsh -NoProfile -File ./Invoke-LegacyRecoveryJobCleanup.ps1`, następnie SQL 15. Zachować state/locks i logi. Dokument 37. Nie uruchamiać ponownie recovery przed decyzją o kolejnym eksperymencie.
