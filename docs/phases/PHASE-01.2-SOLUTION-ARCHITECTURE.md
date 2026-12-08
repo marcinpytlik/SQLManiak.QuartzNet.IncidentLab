@@ -21,3 +21,6 @@ Najpierw [Phase 01.2.1 — badanie zgodności Quartz 2.2](PHASE-01.2.1-QUARTZ22-
 
 ## Rewizja 01.2.1
 Walidacja funkcjonalna LAB A zakończona. ADR-013–016 przygotowane do przeglądu, wraz z korektą topologii i granic targetów. Akceptacja i lokalna walidacja struktury nadal PENDING; nie przechodzimy jeszcze do Phase 01.3.
+
+## Decyzja GO
+2026-12-08: właściciel wyraził GO Phase 01.3. Walidator af7a3d8 49/49, exit 0, liczba ADR 16. Zamknięto kierunek architektury; pełny przegląd linków i kontrole implementacyjne pozostają otwarte. [Phase 01.3.1](PHASE-01.3.1-SDK-PACKAGE-BASELINE.md).

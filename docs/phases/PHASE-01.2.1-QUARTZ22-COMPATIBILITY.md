@@ -134,3 +134,6 @@ Metadane recovery job PASS; [cleanup przed regresją](../compatibility/36-LEGACY
 
 ## C09.8.4 — Zamknięcie funkcjonalne
 [Raport końcowy i macierz wyników](../compatibility/38-LEGACY-REFERENCE-CLOSURE.md). Final cleanup exit 0, SQL 9/9 pustych tabel, state 2 bez zmiany ticks, locks 3, sessions 0. ADR-013–016 przygotowane jako propozycje, nie zatwierdzone. Phase 01.3 nadal wstrzymana do akceptacji architektury. Misfire, XE i właściwe scenariusze incydentu pozostają otwarte.
+
+## Decyzja GO
+2026-12-08: GO Phase 01.3; kierunek ADR zaakceptowany, badania kompatybilności zamknięte w opisanym zakresie. Nie rozszerzam wniosków na produkcję. Phase 01.3.1 rozpoczęta.

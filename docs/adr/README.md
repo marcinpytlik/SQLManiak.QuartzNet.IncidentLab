@@ -1,6 +1,6 @@
 # Rejestr decyzji architektonicznych
 
-Wszystkie ADR-001–016 są projektami do akceptacji. ADR-013–016 rozszerzają wcześniejsze decyzje w związku z badaniem Quartz 2.2; nie są jeszcze zatwierdzone. Zmiana decyzji wymaga nowego ADR lub jawnej rewizji, bez ukrytej zmiany kontraktu Phase 00.2.
+ADR-001–016: kierunek zaakceptowany decyzją GO Phase 01.3 z 2026-12-08. ADR-013–016 rozszerzają wcześniejsze decyzje. Indywidualne historyczne dokumenty zachowują status projektu z chwili sporządzenia; niniejszy rejestr zapisuje aktualną akceptację kierunku. Weryfikacja implementacji nadal wymagana. Zmiana decyzji wymaga nowego ADR lub jawnej rewizji, bez ukrytej zmiany kontraktu Phase 00.2.
 
 - [ADR-001-LAB-TOPOLOGY.md](ADR-001-LAB-TOPOLOGY.md)
 - [ADR-002-COMPONENT-BOUNDARIES.md](ADR-002-COMPONENT-BOUNDARIES.md)

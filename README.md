@@ -2,7 +2,7 @@
 
 ## Stan projektu
 
-Phase 00 — zamknięta dokumentacyjnie (PR #1). Phase 01.1 — zamknięta po lokalnej walidacji 49/49. Phase 01.2 — architektura w rewizji. Phase 01.2.1 — walidacja funkcjonalna zakończona: LAB B net10.0 ma bariery Start AdoJobStore i Shutdown; LAB A net481 przeszedł lifecycle, trwałość, klaster, recovery i final cleanup. [Raport końcowy](docs/compatibility/38-LEGACY-REFERENCE-CLOSURE.md). ADR-013–016 oczekują akceptacji; Phase 01.3 wstrzymana. Pomiary incydentu jeszcze niewykonane.
+Phase 00 — zamknięta dokumentacyjnie (PR #1). Phase 01.1 — zamknięta po lokalnej walidacji 49/49. Phase 01.2 — kierunek architektury zaakceptowany (GO). Phase 01.2.1 — walidacja funkcjonalna zakończona: LAB B net10.0 ma bariery Start AdoJobStore i Shutdown; LAB A net481 przeszedł lifecycle, trwałość, klaster, recovery i final cleanup. [Raport końcowy](docs/compatibility/38-LEGACY-REFERENCE-CLOSURE.md). ADR-001–016 zaakceptowane jako kierunek; Phase 01.3.1 rozpoczęta, walidacja oczekuje. Pomiary incydentu jeszcze niewykonane.
 
 ## Jak czytać dokumentację
 
@@ -132,3 +132,6 @@ Karta projektu została scalona do main. Weryfikacja dowodów produkcyjnych oraz
 
 ## Rezultaty
 Powtarzalny POC, dowody pomiarowe, runbook DBA, raport końcowy i materiał edukacyjny: **Inside Quartz.NET — SQL Server Through the Eyes of a DBA**. Pierwszy proponowany artykuł: *SQL Server Is Up. Why Is My Scheduler Down?*
+
+## Phase 01.3.1
+[SDK i wersje pakietów](docs/phases/PHASE-01.3.1-SDK-PACKAGE-BASELINE.md). Uruchom `pwsh -NoProfile -File ./scripts/validation/Test-SdkPackageBaseline.ps1`.
