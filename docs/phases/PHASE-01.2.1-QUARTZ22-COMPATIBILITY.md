@@ -53,3 +53,6 @@ Nie zmieniono oryginalnych DLL. Nie potwierdzono zgodności produkcyjnej ani prz
 
 ## Aktualizacja C08.1b–d
 [Wyniki offline](../compatibility/08-OFFLINE-PROVIDER-RESULTS.md): brak SqlClient FAIL, dodanie 4.9.1 PASS, tworzenie command i parameter PASS. Historyczny schemat nadal otwarty. C08.2 wymaga osobnego izolowanego SQL lab; nie zatwierdzono jeszcze docelowej architektury.
+
+## Aktualizacja C08.2.0–1
+C08.1 powtórzony na 237e320 PASS (offline). [Preflight](../compatibility/09-SQL-LAB-PREFLIGHT.md) PASS; Compose przygotowany, oczekuje uruchomienia. SQL readiness, baza, login i połączenie nadal NOT TESTED.

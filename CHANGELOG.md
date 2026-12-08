@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### C08.2.0–1 — Izolowany SQL lab
+- Zapis powtórzenia offline i preflight; Compose z przypiętym digestem, portem 15440 i osobnym wolumenem.
+- Uruchomienie, SQL readiness i login oczekują lokalnej walidacji.
+
 ### C08.1b–d — Wyniki providera offline
 - Udokumentowano brak zależności i PASS po dodaniu System.Data.SqlClient 4.9.1.
 - Rozszerzono probe o command i parameter; bez Open i bez SQL.

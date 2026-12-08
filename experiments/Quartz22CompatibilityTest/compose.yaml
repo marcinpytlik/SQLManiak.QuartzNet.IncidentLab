@@ -1,0 +1,28 @@
+name: quartz22-compat
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server@sha256:ba4c8329f48fb8f02e1416be6a930ebfd71268caee78aa985f3af4315e457c89
+    pull_policy: never
+    container_name: quartz22-compat-sql
+    restart: "no"
+    cpus: 2.0
+    mem_limit: 4g
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "${QUARTZ22_SA_PASSWORD:?Set QUARTZ22_SA_PASSWORD in the current session}"
+      MSSQL_MEMORY_LIMIT_MB: "3072"
+    ports:
+      - "127.0.0.1:15440:1433"
+    volumes:
+      - sql-data:/var/opt/mssql
+    labels:
+      sqlmaniak.lab: quartz22-compat
+    networks:
+      - compatibility
+volumes:
+  sql-data:
+    name: quartz22-compat-sql-data
+networks:
+  compatibility:
+    driver: bridge

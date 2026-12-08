@@ -14,3 +14,5 @@ Kod reproduktora: [Quartz22CompatibilityTest](../../experiments/Quartz22Compatib
 7. [Historyczny SQL Provider i check-in](07-SQL-PROVIDER-DEEP-DIVE.md)
 
 8. [Wyniki offline providera](08-OFFLINE-PROVIDER-RESULTS.md)
+
+9. [Preflight SQL lab](09-SQL-LAB-PREFLIGHT.md)
