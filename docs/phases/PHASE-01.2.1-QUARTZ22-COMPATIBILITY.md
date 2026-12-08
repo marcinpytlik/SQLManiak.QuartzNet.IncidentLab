@@ -80,3 +80,6 @@ C08.1 powtórzony na 237e320 PASS (offline). [Preflight](../compatibility/09-SQL
 
 ## C08.4.2
 [Potwierdzenie stack trace](../compatibility/17-CONFIRMED-RUNTIME-BARRIERS.md): diagnostyka PASS, Start/Shutdown FAIL. LAB B C08.5–8 BLOCKED. Proponowany LAB A: preflight net48, oddzielna baza/login, oryginalna biblioteka.
+
+## C08.4.3 i C09.1–3
+[Legacy Reference](../compatibility/18-LEGACY-REFERENCE-PREFLIGHT.md): cleanup 5/5 PASS; preflight wskazuje net481. Projekt i smoke przygotowane, oczekują lokalnej kompilacji i wykonania.

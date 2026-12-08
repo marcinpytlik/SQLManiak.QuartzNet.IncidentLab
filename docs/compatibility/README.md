@@ -32,3 +32,5 @@ Kod reproduktora: [Quartz22CompatibilityTest](../../experiments/Quartz22Compatib
 16. [Bariery runtime AdoJobStore](16-ADOJOBSTORE-RUNTIME-BARRIERS.md)
 
 17. [Potwierdzone bariery runtime](17-CONFIRMED-RUNTIME-BARRIERS.md)
+
+18. [Legacy Reference — preflight](18-LEGACY-REFERENCE-PREFLIGHT.md)
