@@ -70,3 +70,5 @@ Kod reproduktora: [Quartz22CompatibilityTest](../../experiments/Quartz22Compatib
 36. [Recovery cleanup i retest](36-LEGACY-RECOVERY-CLEANUP-AND-RETEST.md)
 
 37. [Wyniki cleanup i regresji recovery](37-LEGACY-RECOVERY-REGRESSION-RESULTS.md)
+
+38. [Raport końcowy Legacy Reference](38-LEGACY-REFERENCE-CLOSURE.md)

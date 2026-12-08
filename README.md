@@ -2,7 +2,7 @@
 
 ## Stan projektu
 
-Phase 00 — zamknięta dokumentacyjnie (PR #1). Phase 01.1 — zamknięta po lokalnej walidacji 49/49. Phase 01.2 — architektura w rewizji. Phase 01.2.1 — eksperyment Quartz 2.2 na .NET 10: start i jedno zadanie RAMJobStore PASS, shutdown FAIL. LAB A (net481) — RAMJobStore, AdoJobStore i trwałe zadania PASS; trzyprocesowy cluster check-in PASS, walidacja SQL po zatrzymaniu oczekuje wykonania. Pomiary incydentu jeszcze niewykonane.
+Phase 00 — zamknięta dokumentacyjnie (PR #1). Phase 01.1 — zamknięta po lokalnej walidacji 49/49. Phase 01.2 — architektura w rewizji. Phase 01.2.1 — walidacja funkcjonalna zakończona: LAB B net10.0 ma bariery Start AdoJobStore i Shutdown; LAB A net481 przeszedł lifecycle, trwałość, klaster, recovery i final cleanup. [Raport końcowy](docs/compatibility/38-LEGACY-REFERENCE-CLOSURE.md). ADR-013–016 oczekują akceptacji; Phase 01.3 wstrzymana. Pomiary incydentu jeszcze niewykonane.
 
 ## Jak czytać dokumentację
 

@@ -1,6 +1,6 @@
 # Rejestr decyzji architektonicznych
 
-Wszystkie ADR-001–012 są projektami do akceptacji. Zmiana decyzji wymaga nowego ADR lub jawnej rewizji, bez ukrytej zmiany kontraktu Phase 00.2.
+Wszystkie ADR-001–016 są projektami do akceptacji. ADR-013–016 rozszerzają wcześniejsze decyzje w związku z badaniem Quartz 2.2; nie są jeszcze zatwierdzone. Zmiana decyzji wymaga nowego ADR lub jawnej rewizji, bez ukrytej zmiany kontraktu Phase 00.2.
 
 - [ADR-001-LAB-TOPOLOGY.md](ADR-001-LAB-TOPOLOGY.md)
 - [ADR-002-COMPONENT-BOUNDARIES.md](ADR-002-COMPONENT-BOUNDARIES.md)
@@ -14,3 +14,8 @@ Wszystkie ADR-001–012 są projektami do akceptacji. Zmiana decyzji wymaga nowe
 - [ADR-010-TEST-STRATEGY.md](ADR-010-TEST-STRATEGY.md)
 - [ADR-011-LAB-ISOLATION.md](ADR-011-LAB-ISOLATION.md)
 - [ADR-012-DASHBOARD.md](ADR-012-DASHBOARD.md)
+
+- [ADR-013-RUNTIME-PROFILES.md](ADR-013-RUNTIME-PROFILES.md)
+- [ADR-014-LEGACY-ISOLATION.md](ADR-014-LEGACY-ISOLATION.md)
+- [ADR-015-HISTORICAL-ADOJOBSTORE.md](ADR-015-HISTORICAL-ADOJOBSTORE.md)
+- [ADR-016-COMPATIBILITY-EVIDENCE.md](ADR-016-COMPATIBILITY-EVIDENCE.md)

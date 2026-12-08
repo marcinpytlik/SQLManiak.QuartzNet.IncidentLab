@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### C09 — Legacy Reference
+- Funkcjonalna walidacja net481, AdoJobStore, trzyprocesowego klastra i recovery zakończona; final cleanup PASS.
+- Udokumentowano historyczną anomalię RecoveringTriggerKey i regresję walidatora.
+- Raport 38 oraz proponowane ADR-013–016; akceptacja architektury PENDING.
+
 ### C08.2.0–1 — Izolowany SQL lab
 - Zapis powtórzenia offline i preflight; Compose z przypiętym digestem, portem 15440 i osobnym wolumenem.
 - Uruchomienie, SQL readiness i login oczekują lokalnej walidacji.

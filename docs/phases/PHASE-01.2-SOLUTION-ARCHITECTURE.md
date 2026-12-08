@@ -18,3 +18,6 @@ Proponowany dodatkowy projekt Contracts wymaga akceptacji. Nie przypięto jeszcz
 
 ## Następny etap
 Najpierw [Phase 01.2.1 — badanie zgodności Quartz 2.2](PHASE-01.2.1-QUARTZ22-COMPATIBILITY.md), następnie decyzja o profilach i rewizja ADR. Phase 01.3 pozostaje wstrzymana do akceptacji. Lokalny test struktury nie weryfikował wszystkich linków ani działania architektury.
+
+## Rewizja 01.2.1
+Walidacja funkcjonalna LAB A zakończona. ADR-013–016 przygotowane do przeglądu, wraz z korektą topologii i granic targetów. Akceptacja i lokalna walidacja struktury nadal PENDING; nie przechodzimy jeszcze do Phase 01.3.

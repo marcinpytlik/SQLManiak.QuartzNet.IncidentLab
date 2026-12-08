@@ -40,3 +40,6 @@ Preflight, deterministyczny fixture, rozgrzewka, baseline, wymuszenie i niezale�
 
 ## Granice
 Nie odtwarzamy FCI, nie dowodzimy przyczyny produkcyjnej, nie gwarantujemy exactly-once. Wersje pakietów, SQL schemat, ustawienia efektywne, porty, uprawnienia i progi do walidacji w kolejnych fazach.
+
+## Rewizja po badaniu zgodności (proponowana)
+LAB A net481 na Windows, LAB B net10.0 jako reproduktor negatywny, LAB C nowoczesny net10.0. Dotychczasowy smoke używa SQL w Docker i bezpośredniego loopback. Docelowy podział A/B/C/D nadal obowiązuje; izolacja Windows wymaga osobnego sprawdzenia. Schemat i baza odrębne per profil, docelowo izolowane zasoby. Graf Contracts wymaga zgodności targetów. [ADR-013–016](../adr/README.md), [wyniki](../compatibility/38-LEGACY-REFERENCE-CLOSURE.md). Nie zmieniono progów Phase 00.2. Akceptacja i implementacja PENDING.

@@ -1,6 +1,6 @@
 # Phase 01.2.1 — Badanie zgodności Quartz.NET 2.2 z .NET 10
 
-Data: 2026-12-08. Status: IN PROGRESS. Właściciel zgłosił Quartz.NET 2.2 jako wersję produkcyjną; dokładny pakiet, runtime, provider, konfiguracja klastra i schemat nadal wymagają prywatnej weryfikacji. W eksperymencie wybrano pakiet 2.2.0, nie dowiedziono jego identyczności z produkcją.
+Data: 2026-12-08. Status: FUNCTIONAL VALIDATION CLOSED / ARCHITECTURE ACCEPTANCE PENDING. Poniższe wpisy chronologiczne zachowują historyczne statusy. Aktualny stan w końcowej sekcji. Właściciel zgłosił Quartz.NET 2.2 jako wersję produkcyjną; dokładny pakiet, runtime, provider, konfiguracja klastra i schemat nadal wymagają prywatnej weryfikacji. W eksperymencie wybrano pakiet 2.2.0, nie dowiedziono jego identyczności z produkcją.
 
 ## Wyniki
 Źródło: logi lokalne przekazane przez właściciela, zredagowane do syntetycznego eksperymentu. Nie publikujemy surowych danych produkcyjnych.
@@ -41,8 +41,8 @@ Przed C08.2–C11 wymagany izolowany cel SQL, preflight, bezpieczny cleanup i li
 ## Bramka
 - [x] Udokumentowano C01–C07 i ograniczenia.
 - [x] Przygotowano projekt odtwarzający, powtórzenie 3/3 zgodne z oczekiwaniami na ad4eca7.
-- [ ] C08.1: provider i historyczny schemat zweryfikowane.
-- [ ] Wykonano referencyjny smoke test LAB A.
+- [x] C08.1–3: provider i historyczny schemat zweryfikowane w zakresie przedstawionych kontroli; pełne metadata/hash nadal do weryfikacji.
+- [x] Wykonano referencyjny smoke test LAB A (net481), C09.8.4 CLOSED.
 - [ ] Rozstrzygnięto zakres dalszych prób LAB B oraz zatwierdzono poprawki ADR.
 - [ ] Zatwierdzono przejście do Phase 01.3.
 
@@ -131,3 +131,6 @@ Metadane recovery job PASS; [cleanup przed regresją](../compatibility/36-LEGACY
 
 ## C09.8.3b.1–2 i C09.8.4
 [Cleanup i regresja PASS](../compatibility/37-LEGACY-RECOVERY-REGRESSION-RESULTS.md); pierwszy exit 1 zachowany, regresja exit 0, SQL metadane PASS. Final cleanup przez istniejący launcher i SQL 15 PENDING; zachowujemy state/locks. Phase 01.2.1 nadal IN PROGRESS.
+
+## C09.8.4 — Zamknięcie funkcjonalne
+[Raport końcowy i macierz wyników](../compatibility/38-LEGACY-REFERENCE-CLOSURE.md). Final cleanup exit 0, SQL 9/9 pustych tabel, state 2 bez zmiany ticks, locks 3, sessions 0. ADR-013–016 przygotowane jako propozycje, nie zatwierdzone. Phase 01.3 nadal wstrzymana do akceptacji architektury. Misfire, XE i właściwe scenariusze incydentu pozostają otwarte.

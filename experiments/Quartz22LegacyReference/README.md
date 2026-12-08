@@ -47,3 +47,6 @@ Po potwierdzeniu metadanych SQL 14 i braku sesji: `pwsh -NoProfile -File ./Invok
 
 ## C09.8.4
 Regresja PASS, exit 0. Po potwierdzeniu braku sesji ponownie uruchomić `pwsh -NoProfile -File ./Invoke-LegacyRecoveryJobCleanup.ps1`, następnie SQL 15. Zachować state/locks i logi. Dokument 37. Nie uruchamiać ponownie recovery przed decyzją o kolejnym eksperymencie.
+
+## Stan końcowy
+C09.8.4 CLOSED: dziewięć pustych tabel, state 2, locks 3, sessions 0. [Raport](../../docs/compatibility/38-LEGACY-REFERENCE-CLOSURE.md). Nie ponawiać cleanup na pustym job store ani empty-preflight na zachowanym state. Kolejne pomiary po akceptacji ADR.
