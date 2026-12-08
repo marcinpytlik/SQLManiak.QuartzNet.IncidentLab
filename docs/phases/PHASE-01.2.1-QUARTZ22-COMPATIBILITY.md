@@ -92,3 +92,6 @@ C08.1 powtórzony na 237e320 PASS (offline). [Preflight](../compatibility/09-SQL
 
 ## C09.5–6
 [Legacy AdoJobStore](../compatibility/21-LEGACY-ADOJOBSTORE-INITIALIZATION.md): izolacja PASS, init probe przygotowany.
+
+## C09.6–6.1
+[Legacy AdoJobStore — lifecycle PASS](../compatibility/22-LEGACY-ADOJOBSTORE-RESULTS.md), naturalny exit 0. Kontrola stanu po inicjalizacji oczekuje wykonania. C09.7 zablokowany do potwierdzenia stanu.

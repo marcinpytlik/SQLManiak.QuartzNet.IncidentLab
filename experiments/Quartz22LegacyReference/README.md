@@ -14,3 +14,6 @@ Po sprawdzeniu kontekstu desktop-linux, etykiety, obrazu, stanu i mapowania port
 
 ## C09.6
 `pwsh -NoProfile -File ./Invoke-LegacySmoke.ps1 -Mode ado-init` — wyłącznie po potwierdzeniu braku równoległych schedulerów LAB A. Kontrola kontenera, hasło przekazane tylko do procesu potomnego, direct provider Open/SELECT 1, JobStoreTX init/start/shutdown. Bez rejestracji jobów; watchdog 60 s. Po próbie sprawdzić tabele i sesje. Nie uruchamiać ponownie przed oceną wyniku.
+
+## C09.6.1
+C09.6: direct provider, init/start/shutdown PASS (ecf983a), exit 0. Przed kolejnym eksperymentem uruchom sql/08-validate-ado-init-state.sql jako administrator w labie. Nie usuwaj wierszy QRTZ_LOCKS. Oczekujemy braku sesji i zadań/triggerów/state. Szczegóły w dokumencie 22.
