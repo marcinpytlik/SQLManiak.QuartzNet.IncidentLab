@@ -35,4 +35,4 @@ Kody: 0 — wykonano wymagane kroki i shutdown, 1 — błąd głównej próby, 2
 
 ## C08.1 — Offline provider-probe
 
-Po zwykłym restore/build uruchom `dotnet run --no-build -- provider-probe`. Tryb czyta osadzony zasób i próbuje utworzyć zamknięte IDbConnection; nie wywołuje Open, nie wymaga SQL i nie tworzy schedulera. Exit 0 = utworzono zamknięte połączenie, 1 = błąd. Nie dodano jeszcze pakietu SqlClient. Wynik nieznany do lokalnej walidacji.
+Po zwykłym restore/build uruchom `dotnet run --no-build -- provider-probe`. Tryb czyta osadzony zasób i próbuje utworzyć zamknięte IDbConnection; nie wywołuje Open, nie wymaga SQL i nie tworzy schedulera. Exit 0 = utworzono zamknięte połączenie, command i parameter, 1 = błąd. Dodano System.Data.SqlClient 4.9.1 po zaobserwowanym FileNotFoundException; lokalne próby connection, command i parameter PASS. Tryb nadal offline. Znormalizowana wersja kodu wymaga powtórzenia.

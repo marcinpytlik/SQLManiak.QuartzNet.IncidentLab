@@ -50,3 +50,6 @@ Nie zmieniono oryginalnych DLL. Nie potwierdzono zgodności produkcyjnej ani prz
 
 ## Aktualizacja C08.1
 [Powtarzalność](../compatibility/06-REPRODUCIBILITY.md) i [analiza historycznego źródła](../compatibility/07-SQL-PROVIDER-DEEP-DIVE.md) zapisane. Provider SqlServer-20 ustalony w tagu v2.2. Schemat oraz działanie providera w binarnym pakiecie pozostają do weryfikacji; dodano offline provider-probe, jeszcze nie uruchomiony.
+
+## Aktualizacja C08.1b–d
+[Wyniki offline](../compatibility/08-OFFLINE-PROVIDER-RESULTS.md): brak SqlClient FAIL, dodanie 4.9.1 PASS, tworzenie command i parameter PASS. Historyczny schemat nadal otwarty. C08.2 wymaga osobnego izolowanego SQL lab; nie zatwierdzono jeszcze docelowej architektury.

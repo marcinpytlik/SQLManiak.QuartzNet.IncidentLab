@@ -12,3 +12,5 @@ Kod reproduktora: [Quartz22CompatibilityTest](../../experiments/Quartz22Compatib
 
 6. [Powtórzenie z repozytorium](06-REPRODUCIBILITY.md)
 7. [Historyczny SQL Provider i check-in](07-SQL-PROVIDER-DEEP-DIVE.md)
+
+8. [Wyniki offline providera](08-OFFLINE-PROVIDER-RESULTS.md)

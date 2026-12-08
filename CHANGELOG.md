@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### C08.1b–d — Wyniki providera offline
+- Udokumentowano brak zależności i PASS po dodaniu System.Data.SqlClient 4.9.1.
+- Rozszerzono probe o command i parameter; bez Open i bez SQL.
+
 ### C08.1 — Historyczny SQL Provider
 - Powtarzalność reproduktora 3/3; analiza tagu v2.2, provider SqlServer-20 i ścieżka check-in.
 - Offline provider-probe, oczekuje lokalnej walidacji; bez połączenia SQL.
