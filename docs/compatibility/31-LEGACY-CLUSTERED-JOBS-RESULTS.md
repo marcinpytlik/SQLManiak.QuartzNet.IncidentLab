@@ -8,7 +8,7 @@ W przebiegu z 8 grudnia 2026, commit 4623ee6, uzyskałem build PASS (2,8 s), rej
 | NODE02 | 03, 07, 10, 13, 16, 01 | 6 |
 | NODE03 | 04, 05, 08, 11, 14, 17 | 6 |
 
-Nie wymuszałem podziału; nie jest to gwarancja fairness ani exactly-once. Logi nie mają timestampów BEGIN/END, więc nie wyznaczam czasu wykonania całej partii. Obserwator odczytał najpierw stare rekordy, następnie aktualizacje po starcie; nie jest to pomiar kolejnego pełnego okresu check-in. SQL po zakończeniu: jobs/triggers/simple/fired/sessions 0, scheduler state 3, locks 3 (cluster STATE_ACCESS i TRIGGER_ACCESS oraz reference TRIGGER_ACCESS). C09.8.2 PASS dla przedstawionych wyników; brak osobnego PRINT SQL. 
+Nie wymuszałem podziału; nie jest to gwarancja fairness ani exactly-once. Logi nie mają timestampów BEGIN/END, więc nie wyznaczam czasu wykonania całej partii. Obserwator odczytał najpierw stare rekordy, następnie aktualizacje po starcie; nie jest to pomiar kolejnego pełnego okresu check-in. SQL po zakończeniu: jobs/triggers/simple/fired/sessions 0, scheduler state 3, locks 3 (cluster STATE_ACCESS i TRIGGER_ACCESS oraz reference TRIGGER_ACCESS). C09.8.2 PASS dla przedstawionych wyników; brak osobnego PRINT SQL.
 
 W launcherze wykryłem powtórne wypisywanie tych samych logów w finally, po zakończeniu walidacji. Nie są to dodatkowe wykonania. Dodałem cache zapisanych wyników, aby nie powtarzać wydruku i zapisu. Zmiana oczekuje lokalnej regresji.
 

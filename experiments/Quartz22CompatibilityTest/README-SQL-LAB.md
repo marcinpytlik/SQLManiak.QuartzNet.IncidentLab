@@ -22,7 +22,7 @@ docker compose ps
 docker logs --tail 60 quartz22-compat-sql
 ```
 Nie publikować hasła, pełnego docker inspect ani wyniku docker compose config bez --quiet. Zmienna środowiskowa kontenera jest widoczna dla administratorów Docker; to wyłącznie sekret syntetycznego labu. Nie zapisywać do repo. SA password musi spełniać wymagania SQL Server. Zachować bezpiecznie do kolejnego etapu; nie podawać w czacie. Po pracy usunąć zmienną sesji.
- 
+
 ## Kontrola
 ```powershell
 docker inspect quartz22-compat-sql --format 'Image={{.Image}} Memory={{.HostConfig.Memory}} NanoCPUs={{.HostConfig.NanoCpus}} Status={{.State.Status}}'
