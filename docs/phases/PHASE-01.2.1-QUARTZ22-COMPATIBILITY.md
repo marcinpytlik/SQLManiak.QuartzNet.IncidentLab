@@ -56,3 +56,6 @@ Nie zmieniono oryginalnych DLL. Nie potwierdzono zgodności produkcyjnej ani prz
 
 ## Aktualizacja C08.2.0–1
 C08.1 powtórzony na 237e320 PASS (offline). [Preflight](../compatibility/09-SQL-LAB-PREFLIGHT.md) PASS; Compose przygotowany, oczekuje uruchomienia. SQL readiness, baza, login i połączenie nadal NOT TESTED.
+
+## C08.2.2–4
+[Inicjalizacja](../compatibility/10-SQL-LAB-INITIALIZATION.md) PASS według przekazanych kontroli. Nowy sql-connection-probe oczekuje lokalnego testu.

@@ -33,3 +33,18 @@ TCP nie dowodzi gotowości SQL. C08.2.2: osobne uwierzytelnione SELECT 1, wersja
 
 ## Stan
 Konfiguracja przygotowana, brak wykonania przez autora. Preflight właściciela 2026-12-08: Docker Engine 29.10.1 linux/amd64, Compose 5.8.1, 4 CPU, 20976283648 bajtów RAM; port 15440 bez aktywnego połączenia i poza wykluczeniami IPv4. Digest potwierdzony przez image inspect. Port 15439 odrzucono z uwagi na mapowania zatrzymanych kontenerów. Dostępność portu jest chwilowa; start może ujawnić konflikt. Wersję SQL potwierdzimy zapytaniem.
+
+## C08.2.3–4
+Skrypty odtworzeniowe w sql/01–04, wyłącznie dedykowany kontener, nie trzeba powtarzać już wykonanej inicjalizacji. Nowy test z katalogu eksperymentu:
+```powershell
+$env:QUARTZ22_PROBE_PASSWORD = Read-Host 'Hasło quartz22_probe' -MaskInput
+try {
+    dotnet build
+    if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+    dotnet run --no-build -- sql-connection-probe
+    Write-Host "Exit code: $LASTEXITCODE"
+} finally {
+    Remove-Item Env:QUARTZ22_PROBE_PASSWORD -ErrorAction SilentlyContinue
+}
+```
+Przed testem zweryfikuj etykietę kontenera sqlmaniak.lab=quartz22-compat, stan running i mapowanie portu. Nie przekazuj sekretu w logach. Test bez schedulera i SQL commands.

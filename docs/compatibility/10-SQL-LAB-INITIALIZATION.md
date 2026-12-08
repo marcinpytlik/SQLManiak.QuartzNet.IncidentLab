@@ -1,0 +1,5 @@
+# C08.2.2–4 — Gotowość SQL i inicjalizacja
+
+Właściciel potwierdził readiness; szczegółowy log sqlcmd nie został przekazany. Wyniki walidacji SQL z 2026-12-08: 16.0.4265.3 CU26 Developer Edition (64-bit), QuartzCompatibilityLab, max server memory value i value_in_use 2048, quartz22_probe SQL_LOGIN aktywny (is_disabled=0), SQL_USER obecny, IsSysadmin=0. C08.2.3 PASS dla tych kontroli. Nie jest to pełny audyt efektywnych uprawnień. Skrypty odtworzeniowe przygotowano po ręcznym wykonaniu; nie testowano ich niezależnie.
+
+C08.2.4: tryb sql-connection-probe, stały loopback 15440, baza QuartzCompatibilityLab, login quartz22_probe, hasło z QUARTZ22_PROBE_PASSWORD, Encrypt=True, TrustServerCertificate=True tylko lab, Pooling=False, ConnectRetryCount=0, ConnectTimeout=5. DbProvider SqlServer-20 tworzy połączenie. Pomiar Open, weryfikacja stanu i bazy, Close; brak poleceń SQL. Exit 0 PASS, 1 FAIL, 64 brak sekretu. Nie wypisujemy hasła ani connection string. C08.2.5 ExecuteScalar i C08.2.6 transakcje oddzielnie. Brak lokalnej kompilacji i wykonania nowego kodu.
